@@ -1,0 +1,20 @@
+{
+  "$schema": "https://dev.wix.com/wix-cli/schemas/site-plugin.json",
+  "id": "f8023e19-cfae-499d-b1c2-d13179767f5f",
+  "referenceComponentId": "c2979e31-a296-4268-8366-ebce129020de",
+  "marketData": {
+    "name": "Inquiry",
+    "logoUrl": "..\\..\\..\\..\\assets\\inqury-product\\logo.svg"
+  },
+  "placements": [
+    {
+      "appDefinitionId": "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
+      "widgetId": "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
+      "slotId": "product-page-top"
+    }
+  ],
+  "installation": {
+    "autoAddToSite": true
+  }
+}
+
