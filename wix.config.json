@@ -1,0 +1,5 @@
+{
+  "$schema": "https://dev.wix.com/wix-cli/schemas/wix-config.json",
+  "appId": "61ea07da-41a2-4c16-b235-f971975e38f1",
+  "projectId": "inquiry"
+}
