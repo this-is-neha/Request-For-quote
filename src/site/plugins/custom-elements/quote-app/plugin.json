@@ -1,0 +1,20 @@
+{
+  "$schema": "https://dev.wix.com/wix-cli/schemas/site-plugin.json",
+  "id": "d7b34091-4e4a-4889-ac16-de665d90e21f",
+  "referenceComponentId": "08793d15-0678-49a6-b8ab-db42969fa381",
+  "marketData": {
+    "name": "Quote app",
+    "logoUrl": "..\\..\\..\\..\\assets\\quote-app\\logo.svg"
+  },
+  "placements": [
+    {
+      "appDefinitionId": "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
+      "widgetId": "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
+      "slotId": "product-page-details-9"
+    }
+  ],
+  "installation": {
+    "autoAddToSite": true
+  }
+}
+
