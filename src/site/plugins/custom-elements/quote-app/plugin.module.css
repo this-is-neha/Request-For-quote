@@ -1,9 +1,8 @@
-/* Root container */
+
 .root {
   display: inline-block;
 }
 
-/* Request Quote Button */
 .requestButton {
   display: inline-flex;
   align-items: center;
@@ -37,7 +36,7 @@
   transform: rotate(180deg);
 }
 
-/* Modal Overlay */
+
 .modalOverlay {
   position: fixed;
   top: 0;
@@ -63,7 +62,7 @@
   }
 }
 
-/* Modal Content */
+
 .modalContent {
   background: white;
   border-radius: 16px;
@@ -88,7 +87,7 @@
   }
 }
 
-/* Modal Header */
+
 .modalHeader {
   display: flex;
   justify-content: space-between;
@@ -145,7 +144,6 @@
   transform: none;
 }
 
-/* Modal Body */
 .modalBody {
   padding: 32px;
   overflow-y: auto;
@@ -169,7 +167,7 @@
   background: #9ca3af;
 }
 
-/* Loader */
+
 .loader {
   display: flex;
   flex-direction: column;
@@ -199,7 +197,7 @@
   font-size: 14px;
 }
 
-/* Form */
+
 .form {
   display: flex;
   flex-direction: column;
@@ -218,7 +216,7 @@
   }
 }
 
-/* Form Group */
+
 .formGroup {
   display: flex;
   flex-direction: column;
@@ -291,7 +289,6 @@
   font-size: 14px;
 }
 
-/* Form Actions */
 .formActions {
   display: flex;
   gap: 12px;
@@ -355,7 +352,7 @@
   animation: spin 0.6s linear infinite;
 }
 
-/* Success Container */
+
 .successContainer {
   display: flex;
   flex-direction: column;
@@ -395,7 +392,7 @@
   color: #6b7280;
 }
 
-/* Responsive */
+
 @media (max-width: 640px) {
   .modalContent {
     max-width: 100%;
@@ -422,5 +419,43 @@
   .cancelButton,
   .submitButton {
     width: 100%;
+  }
+}
+
+/* 2-Column Form Layout */
+.twoColumnForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.formCol {
+  display: flex;
+  flex-direction: column;
+}
+
+.fullWidthCol {
+  grid-column: 1 / -1;
+}
+
+.fullWidthActions {
+  grid-column: 1 / -1;
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .formRow {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .fullWidthCol,
+  .fullWidthActions {
+    grid-column: unset;
   }
 }

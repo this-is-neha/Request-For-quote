@@ -1,5 +1,4 @@
-import React, { type FC, useState } from 'react';
-import { dashboard } from '@wix/dashboard';
+import React, { type FC, useState, useEffect } from 'react';  
 import {
   WixDesignSystemProvider,
   Text,
@@ -9,119 +8,126 @@ import {
   Card,
 } from '@wix/design-system';
 import '@wix/design-system/styles.global.css';
+import { dashboard } from '@wix/dashboard';
 import { width, height, title } from './modal.json';
-import { API_ENDPOINTS } from '../../../config.js';
-const Modal: FC = () => {
-  const [fieldVisibility, setFieldVisibility] = useState({
-    name: true,
-    country: true,
-    quantity: true,
-    company: true,
-    email: true,
-    phone: true,
-    message: true,
+import { loadFieldConfig, saveFieldConfig } from '../../../backend/crud-quotes.web'; 
+
+type FieldVisibility = {
+  name: boolean;
+  email: boolean;
+  phone: boolean;
+  country: boolean;
+  company: boolean;
+  quantity: boolean;
+  message: boolean;
+};
+
+interface ModalProps {
+  onClose?: () => void;
+}
+
+const Modal: FC<ModalProps> = ({ onClose }) => {
+  const [fieldVisibility, setFieldVisibility] = useState<FieldVisibility>({
+    name: true, country: true, quantity: true, company: true,
+    email: true, phone: true, message: true,
   });
-
-//   const handleApply = async () => {
-//   try {
-//     console.log('Saving Field Visibility Settings:', fieldVisibility);
-    
-//     // Save to backend function
-//     const response = await fetch('/_functions/saveFormConfig', {
-//       method: 'POST',
-//       headers: {
-//         'Content-Type': 'application/json',
-//       },
-//       body: JSON.stringify(fieldVisibility),
-//     });
-
-//     if (response.ok) {
-//       dashboard.showToast({
-//         message: 'Settings saved successfully!',
-//         type: 'success',
-//       });
-//       dashboard.closeModal();
-//     } else {
-//       dashboard.showToast({
-//         message: 'Failed to save settings',
-//         type: 'error',
-//       });
-//     }
-//   } catch (error) {
-//     console.error('Error saving settings:', error);
-//     dashboard.showToast({
-//       message: 'Error saving settings',
-//       type: 'error',
-//     });
-//   }
-// };
-  
-
-const handleApply = async () => {
-  try {
-    console.log('Saving Field Visibility Settings:', fieldVisibility);
-    
-    // Save to backend function
-    const response = await fetch(API_ENDPOINTS.saveFormConfig, { // ← CHANGED THIS LINE
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(fieldVisibility),
-    });
-
-    if (response.ok) {
-      dashboard.showToast({
-        message: 'Settings saved successfully!',
-        type: 'success',
+  const [loading, setLoading] = useState(true); 
+  const [isSaving, setIsSaving] = useState(false); 
+  useEffect(() => {
+    loadFieldConfig()
+      .then((config) => {
+        console.log(' LOADED FROM DB:', config);  
+        setFieldVisibility(config);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Failed to load config:', error);
+        setLoading(false);
       });
-      dashboard.closeModal();
-    } else {
-      dashboard.showToast({
-        message: 'Failed to save settings',
-        type: 'error',
-      });
-    }
-  } catch (error) {
-    console.error('Error saving settings:', error);
-    dashboard.showToast({
-      message: 'Error saving settings',
-      type: 'error',
-    });
-  }
-};const toggleField = (field: keyof typeof fieldVisibility) => {
+  }, []);
+
+  const toggleField = (field: keyof FieldVisibility) => {
     setFieldVisibility({
       ...fieldVisibility,
       [field]: !fieldVisibility[field],
     });
   };
 
+  const handleCancel = () => {
+    console.log('Modal closed');
+    dashboard.closeModal();
+  };
+
+  const handleApply = async () => {
+    setIsSaving(true); 
+    try {
+      console.log("🔧 Saving to DB:", fieldVisibility);
+      const result = await saveFieldConfig(fieldVisibility);
+      console.log(" Backend response:", result);
+      
+      if (result.success) {
+        console.log(' Field config saved to database!');
+        dashboard.showToast({ 
+          message: 'Settings saved successfully', 
+          type: 'success' 
+        });
+        dashboard.closeModal();
+      } else {
+        console.error('Save failed:', result.error);
+        dashboard.showToast({ 
+          message: `Failed to save: ${result.error}`, 
+          type: 'error' 
+        });
+      }
+    } catch (error: any) {
+      console.error('Save error:', error);
+      dashboard.showToast({ 
+        message: `Error: ${error.message}`, 
+        type: 'error' 
+      });
+    } finally {
+      setIsSaving(false); 
+    }
+  };
+
   const fields = [
-    { key: 'name', label: 'Name', description: 'Full name of the person' },
-    { key: 'country', label: 'Country', description: 'Select country from dropdown' },
-    { key: 'quantity', label: 'Quantity', description: 'Numeric quantity input' },
-    { key: 'company', label: 'Company', description: 'Company or organization name' },
-    { key: 'email', label: 'Email', description: 'Email address' },
-    { key: 'phone', label: 'Phone', description: 'Contact phone number' },
-    { key: 'message', label: 'Message', description: 'Text area for longer messages' },
-  ];
+    { key: 'name' as keyof FieldVisibility, label: 'Name', description: 'Full name of the person' },
+    { key: 'country' as keyof FieldVisibility, label: 'Country', description: 'Select country from dropdown' },
+    { key: 'quantity' as keyof FieldVisibility, label: 'Quantity', description: 'Numeric quantity input' },
+    { key: 'company' as keyof FieldVisibility, label: 'Company', description: 'Company or organization name' },
+    { key: 'email' as keyof FieldVisibility, label: 'Email', description: 'Email address' },
+    { key: 'phone' as keyof FieldVisibility, label: 'Phone', description: 'Contact phone number' },
+    { key: 'message' as keyof FieldVisibility, label: 'Message', description: 'Text area for longer messages' },
+  ] as { key: keyof FieldVisibility; label: string; description: string }[]; 
 
   const visibleCount = Object.values(fieldVisibility).filter(Boolean).length;
+
+  if (loading) {
+    return (
+      <WixDesignSystemProvider features={{ newColorsBranding: true }}>
+        <Box padding="SP6" align="center">
+          <Text>Loading settings...</Text>
+        </Box>
+      </WixDesignSystemProvider>
+    );
+  }
 
   return (
     <WixDesignSystemProvider features={{ newColorsBranding: true }}>
       <CustomModalLayout
         width={width}
         maxHeight={height}
-        primaryButtonText="Apply"
+        primaryButtonText={isSaving ? "Applying..." : "Apply"}
         secondaryButtonText="Cancel"
         primaryButtonOnClick={handleApply}
-        secondaryButtonOnClick={() => dashboard.closeModal()}
+        secondaryButtonOnClick={handleCancel}
+        onCloseButtonClick={handleCancel}
+        primaryButtonProps={{ disabled: isSaving }} 
+        secondaryButtonProps={{ disabled: isSaving }}
         title={title}
         subtitle="Configure which fields to display in your form"
         content={
           <Box direction="vertical" gap="SP4" padding="SP3">
-            {/* Summary */}
             <Box 
               padding="SP3" 
               backgroundColor="B10"
@@ -133,10 +139,9 @@ const handleApply = async () => {
               </Text>
             </Box>
 
-            {/* Field List */}
             <Box direction="vertical" gap="SP2">
               {fields.map((field) => {
-                const isVisible = fieldVisibility[field.key as keyof typeof fieldVisibility];
+                const isVisible = fieldVisibility[field.key];
                 return (
                   <Card key={field.key}>
                     <Card.Content>
@@ -161,7 +166,8 @@ const handleApply = async () => {
                           </Text>
                           <ToggleSwitch
                             checked={isVisible}
-                            onChange={() => toggleField(field.key as keyof typeof fieldVisibility)}
+                            onChange={() => toggleField(field.key)}
+                            disabled={isSaving} // Disable toggles while saving
                           />
                         </Box>
                       </Box>
@@ -171,10 +177,12 @@ const handleApply = async () => {
               })}
             </Box>
 
-            {/* Info */}
             <Box padding="SP2">
               <Text size="tiny" secondary>
-                Selected fields will appear in your form
+                {isSaving 
+                  ? 'Saving your settings...' 
+                  : 'Selected fields will appear in your form'
+                }
               </Text>
             </Box>
           </Box>
