@@ -1,7 +1,0 @@
-{
-  "$schema": "https://dev.wix.com/wix-cli/schemas/dashboard-modal.json",
-  "id": "447ca6ad-c9f6-4f37-835d-d67b7b2f445b",
-  "title": "My Modal",
-  "width": 550,
-  "height": 600
-}

@@ -1,999 +1,2143 @@
-// import React, { type FC, useEffect, useState } from "react";
-// import {
-//   Page,
-//   WixDesignSystemProvider,
-//   Card,
-//   Box,
-//   Text,
-//   Button,
-//   FormField,
-//   Input,
-//   Divider,
-//   Dropdown,
-// } from "@wix/design-system";
-// import "@wix/design-system/styles.global.css";
-// import {
-//   saveFormCustomization,
-//   getFormCustomization,
-// } from "../../../backend/crud-quotes.web";
+import React, { type FC, useState } from "react";
+import {
+  saveButtonCustomization,
+  saveFieldConfig,
+  saveFormCustomization,
+} from "../../../backend/crud-quotes.web";
+import "../../../index.css";
+import { AArrowDown, Plus, BlendIcon } from "lucide-react";
 
-// interface FieldConfig {
-//   visible: boolean;
-//   width: "full" | "half";
-// }
-
-// interface FormDesign {
-//   backgroundColor: string;
-//   borderRadius: number;
-//   borderColor: string;
-//   padding: number;
-//   formWidth: number;
-
-//   titleText: string;
-//   titleColor: string;
-//   titleFontSize: number;
-
-//   labelColor: string;
-//   labelFontSize: number;
-
-//   inputBorderRadius: number;
-//   inputBorderColor: string;
-//   inputHeight: number;
-
-//   buttonBgColor: string;
-//   buttonTextColor: string;
-//   buttonBorderRadius: number;
-
-//   fields: {
-//     name: FieldConfig;
-//     email: FieldConfig;
-//     phone: FieldConfig;
-//     country: FieldConfig;
-//     company: FieldConfig;
-//     quantity: FieldConfig;
-//     message: FieldConfig;
-//   };
-// }
-
-// const FormCustomizationPage: FC = () => {
-//   const [form, setForm] = useState<FormDesign>({
-//     backgroundColor: "#ffffff",
-//     borderRadius: 8,
-//     borderColor: "#e0e0e0",
-//     padding: 40,
-//     formWidth: 650,
-
-//     titleText: "Request for Quote",
-//     titleColor: "#6366f1",
-//     titleFontSize: 32,
-
-//     labelColor: "#1f2937",
-//     labelFontSize: 13,
-
-//     inputBorderRadius: 4,
-//     inputBorderColor: "#d1d5db",
-//     inputHeight: 44,
-
-//     buttonBgColor: "#7c3aed",
-//     buttonTextColor: "#ffffff",
-//     buttonBorderRadius: 6,
-
-//     fields: {
-//       name: { visible: true, width: "half" },
-//       email: { visible: true, width: "half" },
-//       phone: { visible: true, width: "half" },
-//       country: { visible: true, width: "half" },
-//       company: { visible: true, width: "half" },
-//       quantity: { visible: true, width: "half" },
-//       message: { visible: true, width: "full" },
-//     },
-//   });
-
-//   const [isSaving, setIsSaving] = useState(false);
-//   const [isLoading, setIsLoading] = useState(false);
-
-//   const fetchFormCustomization = async () => {
-//     setIsLoading(true);
-//     try {
-//       const result = await getFormCustomization();
-//       console.log("Response of from customization is ", result);
-//       if (result.success && result.data) {
-//         // Ensure all fields exist and have proper structure
-//         const validatedData: FormDesign = {
-//           ...form, // fallback
-//           ...result.data,
-//           fields: {
-//             ...form.fields, // fallback
-//             ...result.data.fields,
-//           },
-//         };
-//         setForm(validatedData);
-//       }
-//     } catch (err) {
-//       console.error("Failed to load form settings", err);
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     fetchFormCustomization();
-//   }, []);
-
-//   const handleSave = async () => {
-//     setIsSaving(true);
-//     try {
-//       const result = await saveFormCustomization(form);
-//       if (result.success) {
-//         alert("Form design saved successfully!");
-//         console.log("Saved to database");
-//       } else {
-//         throw new Error(result.error);
-//       }
-//     } catch (err) {
-//       console.error("Save failed", err);
-//       alert("Failed to save form design");
-//     } finally {
-//       setIsSaving(false);
-//     }
-//   };
-
-//   const resetToDefault = () => {
-//     setForm({
-//       backgroundColor: "#ffffff",
-//       borderRadius: 8,
-//       borderColor: "#e0e0e0",
-//       padding: 40,
-//       formWidth: 650,
-//       titleText: "Request for Quote",
-//       titleColor: "#6366f1",
-//       titleFontSize: 32,
-//       labelColor: "#1f2937",
-//       labelFontSize: 13,
-//       inputBorderRadius: 4,
-//       inputBorderColor: "#d1d5db",
-//       inputHeight: 44,
-//       buttonBgColor: "#7c3aed",
-//       buttonTextColor: "#ffffff",
-//       buttonBorderRadius: 6,
-//       fields: {
-//         name: { visible: true, width: "half" },
-//         email: { visible: true, width: "half" },
-//         phone: { visible: true, width: "half" },
-//         country: { visible: true, width: "half" },
-//         company: { visible: true, width: "half" },
-//         quantity: { visible: true, width: "half" },
-//         message: { visible: true, width: "full" },
-//       },
-//     });
-//   };
-
-//   const fieldLabels: Record<keyof FormDesign["fields"], string> = {
-//     name: "Name",
-//     email: "Email",
-//     phone: "Phone",
-//     country: "Country",
-//     company: "Company",
-//     quantity: "Quantity",
-//     message: "Message",
-//   };
-
-//   const renderField = (
-//     key: keyof FormDesign["fields"],
-//     config: FieldConfig,
-//   ) => {
-//     const isTextarea = key === "message";
-//     const width = config.width === "full" ? "100%" : "calc(50% - 9px)";
-
-//     return (
-//       <div
-//         key={key}
-//         style={{
-//           width,
-//           minWidth: config.width === "half" ? "200px" : undefined,
-//         }}
-//       >
-//         <label
-//           style={{
-//             color: form.labelColor,
-//             fontSize: `${form.labelFontSize}px`,
-//             fontWeight: "500",
-//             display: "block",
-//             marginBottom: "6px",
-//           }}
-//         >
-//           {fieldLabels[key]}
-//         </label>
-//         {isTextarea ? (
-//           <textarea
-//             placeholder={`Enter your ${fieldLabels[key].toLowerCase()}`}
-//             rows={4}
-//             style={{
-//               background: "#ffffff",
-//               color: "#111827",
-//               borderRadius: `${form.inputBorderRadius}px`,
-//               border: `1px solid ${form.inputBorderColor}`,
-//               fontSize: 14,
-//               padding: "12px",
-//               outline: "none",
-//               width: "100%",
-//               fontFamily: "inherit",
-//               resize: "vertical",
-//               boxSizing: "border-box",
-//             }}
-//           />
-//         ) : key === "country" ? (
-//           <select
-//             style={{
-//               background: "#ffffff",
-//               color: "#111827",
-//               borderRadius: `${form.inputBorderRadius}px`,
-//               border: `1px solid ${form.inputBorderColor}`,
-//               fontSize: 14,
-//               height: `${form.inputHeight}px`,
-//               padding: "0 12px",
-//               outline: "none",
-//               width: "100%",
-//               boxSizing: "border-box",
-//             }}
-//           >
-//             <option value="">Select country</option>
-//             <option value="us">United States</option>
-//             <option value="uk">United Kingdom</option>
-//             <option value="ca">Canada</option>
-//           </select>
-//         ) : (
-//           <input
-//             placeholder={`Enter your ${fieldLabels[key].toLowerCase()}`}
-//             type={key === "quantity" ? "number" : "text"}
-//             style={{
-//               background: "#ffffff",
-//               color: "#111827",
-//               borderRadius: `${form.inputBorderRadius}px`,
-//               border: `1px solid ${form.inputBorderColor}`,
-//               fontSize: 14,
-//               height: `${form.inputHeight}px`,
-//               padding: "0 12px",
-//               outline: "none",
-//               width: "100%",
-//               boxSizing: "border-box",
-//             }}
-//           />
-//         )}
-//       </div>
-//     );
-//   };
-
-//   return (
-//     <WixDesignSystemProvider features={{ newColorsBranding: true }}>
-//       <Page>
-//         <Page.Header
-//           title="Form Customization"
-//           subtitle="Design and customize your contact form styling with live preview"
-//           actionsBar={
-//             <Box gap="SP2">
-//               <Button
-//                 size="small"
-//                 priority="secondary"
-//                 onClick={fetchFormCustomization}
-//                 disabled={isLoading || isSaving}
-//               >
-//                 Reload
-//               </Button>
-//               <Button
-//                 size="small"
-//                 priority="secondary"
-//                 onClick={resetToDefault}
-//                 disabled={isLoading || isSaving}
-//               >
-//                 Reset to Default
-//               </Button>
-//             </Box>
-//           }
-//         />
-
-//         <Page.Content>
-//           <Box padding="SP5" direction="vertical" gap="SP5">
-           
-//             <Card>
-//               <Box padding="SP6" direction="vertical" gap="SP4">
-//                 <Box direction="vertical" gap="SP2">
-//                   <Text size="medium" weight="bold">
-//                     Live Preview
-//                   </Text>
-//                   <Text size="small" secondary>
-//                     See your styling changes in real-time
-//                   </Text>
-//                 </Box>
-
-//                 <Divider />
-
-//                 {isLoading ? (
-//                   <Box padding="120px" align="center">
-//                     <Text secondary>Loading current design...</Text>
-//                   </Box>
-//                 ) : (
-//                   <div
-//                     style={{
-//                       background:
-//                         "linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%)",
-//                       borderRadius: "12px",
-//                       padding: "80px 20px",
-//                       overflowX: "auto",
-//                       display: "flex",
-//                       justifyContent: "center",
-//                       alignItems: "center",
-//                     }}
-//                   >
-//                     <div
-//                       style={{
-//                         backgroundColor: form.backgroundColor,
-//                         borderRadius: `${form.borderRadius}px`,
-//                         border: `2px solid ${form.borderColor}`,
-//                         padding: `${form.padding}px`,
-//                         width: `${form.formWidth}px`,
-//                         maxWidth: "100%",
-//                         boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-//                       }}
-//                     >
-//                       <h2
-//                         style={{
-//                           color: form.titleColor,
-//                           fontSize: `${form.titleFontSize}px`,
-//                           fontWeight: "bold",
-//                           marginBottom: "24px",
-//                           marginTop: 0,
-//                           textAlign: "center",
-//                         }}
-//                       >
-//                         {form.titleText}
-//                       </h2>
-
-//                       <div
-//                         style={{
-//                           display: "flex",
-//                           flexWrap: "wrap",
-//                           gap: "18px",
-//                         }}
-//                       >
-//                         {Object.entries(form.fields)
-//                           .filter(([_, config]) => config.visible)
-//                           .map(([key, config]) =>
-//                             renderField(
-//                               key as keyof FormDesign["fields"],
-//                               config,
-//                             ),
-//                           )}
-//                       </div>
-
-//                       <div
-//                         style={{
-//                           display: "flex",
-//                           justifyContent: "center",
-//                           marginTop: "24px",
-//                         }}
-//                       >
-//                         <button
-//                           style={{
-//                             padding: "12px 32px",
-//                             borderRadius: `${form.buttonBorderRadius}px`,
-//                             border: "none",
-//                             backgroundColor: form.buttonBgColor,
-//                             color: form.buttonTextColor,
-//                             cursor: "pointer",
-//                             fontWeight: 600,
-//                             fontSize: 15,
-//                             transition: "all 0.2s ease",
-//                           }}
-//                           onMouseEnter={(e) => {
-//                             e.currentTarget.style.transform =
-//                               "translateY(-2px)";
-//                             e.currentTarget.style.boxShadow =
-//                               "0 6px 16px rgba(0,0,0,0.15)";
-//                           }}
-//                           onMouseLeave={(e) => {
-//                             e.currentTarget.style.transform = "translateY(0)";
-//                             e.currentTarget.style.boxShadow = "none";
-//                           }}
-//                         >
-//                           Submit
-//                         </button>
-//                       </div>
-//                     </div>
-//                   </div>
-//                 )}
-//               </Box>
-//             </Card>
-
-         
-//             <Card>
-//               <Box padding="SP6" direction="vertical" gap="SP5">
-//                 <Box direction="vertical" gap="SP2">
-//                   <Text size="medium" weight="bold">
-//                     Styling Options
-//                   </Text>
-//                   <Text size="small" secondary>
-//                     Adjust form appearance, colors, and typography
-//                   </Text>
-//                 </Box>
-
-//                 <Divider />
-
-//                 <Box
-//                   direction="horizontal"
-//                   gap="SP5"
-//                   style={{
-//                     overflowX: "auto",
-//                     paddingBottom: "16px",
-//                   }}
-//                 >
-//                   <div
-//                     style={{
-//                       display: "grid",
-//                       gridTemplateColumns:
-//                         "repeat(auto-fit, minmax(280px, 1fr))",
-//                       gap: "40px",
-//                       width: "100%",
-//                     }}
-//                   >
-                   
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           📦 Form Container
-//                         </Text>
-//                       </Box>
-//                       <FormField label="Width">
-//                         <Input
-//                           type="number"
-//                           value={form.formWidth}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               formWidth: Number(e.target.value) || 400,
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                       <FormField label="Background Color">
-//                         <Input
-//                           type="color"
-//                           value={form.backgroundColor}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               backgroundColor: e.target.value,
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Border Radius">
-//                         <Input
-//                           type="number"
-//                           value={form.borderRadius}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               borderRadius: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                       <FormField label="Border Color">
-//                         <Input
-//                           type="color"
-//                           value={form.borderColor}
-//                           onChange={(e) =>
-//                             setForm({ ...form, borderColor: e.target.value })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Padding">
-//                         <Input
-//                           type="number"
-//                           value={form.padding}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               padding: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                     </Box>
-
-//                     {/* Title */}
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           📝 Title Styling
-//                         </Text>
-//                       </Box>
-//                       <FormField label="Title Text">
-//                         <Input
-//                           value={form.titleText}
-//                           onChange={(e) =>
-//                             setForm({ ...form, titleText: e.target.value })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           placeholder="Enter title"
-//                         />
-//                       </FormField>
-//                       <FormField label="Title Color">
-//                         <Input
-//                           type="color"
-//                           value={form.titleColor}
-//                           onChange={(e) =>
-//                             setForm({ ...form, titleColor: e.target.value })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Title Font Size">
-//                         <Input
-//                           type="number"
-//                           value={form.titleFontSize}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               titleFontSize: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                     </Box>
-
-                    
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           🏷️ Field Labels
-//                         </Text>
-//                       </Box>
-//                       <FormField label="Label Color">
-//                         <Input
-//                           type="color"
-//                           value={form.labelColor}
-//                           onChange={(e) =>
-//                             setForm({ ...form, labelColor: e.target.value })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Label Font Size">
-//                         <Input
-//                           type="number"
-//                           value={form.labelFontSize}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               labelFontSize: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                     </Box>
-
-                  
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           ✏️ Input Fields
-//                         </Text>
-//                       </Box>
-//                       <FormField label="Border Radius">
-//                         <Input
-//                           type="number"
-//                           value={form.inputBorderRadius}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               inputBorderRadius: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                       <FormField label="Border Color">
-//                         <Input
-//                           type="color"
-//                           value={form.inputBorderColor}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               inputBorderColor: e.target.value,
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Input Height">
-//                         <Input
-//                           type="number"
-//                           value={form.inputHeight}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               inputHeight: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                     </Box>
-
-                
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           🔘 Submit Button
-//                         </Text>
-//                       </Box>
-//                       <FormField label="Background Color">
-//                         <Input
-//                           type="color"
-//                           value={form.buttonBgColor}
-//                           onChange={(e) =>
-//                             setForm({ ...form, buttonBgColor: e.target.value })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Text Color">
-//                         <Input
-//                           type="color"
-//                           value={form.buttonTextColor}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               buttonTextColor: e.target.value,
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                         />
-//                       </FormField>
-//                       <FormField label="Border Radius">
-//                         <Input
-//                           type="number"
-//                           value={form.buttonBorderRadius}
-//                           onChange={(e) =>
-//                             setForm({
-//                               ...form,
-//                               buttonBorderRadius: Number(e.target.value),
-//                             })
-//                           }
-//                           disabled={isLoading || isSaving}
-//                           suffix="px"
-//                         />
-//                       </FormField>
-//                     </Box>
-
-                   
-//                     <Box direction="vertical" gap="SP4">
-//                       <Box
-//                         padding="SP3"
-//                         backgroundColor="#f9fafb"
-//                         borderRadius="8px"
-//                       >
-//                         <Text weight="bold" size="small">
-//                           📐 Field Layout
-//                         </Text>
-//                       </Box>
-
-//                       {Object.entries(form.fields).map(([key, config]) => (
-//                         <Box key={key} direction="vertical" gap="SP2">
-//                           <Text size="small" weight="normal">
-//                             {fieldLabels[key as keyof FormDesign["fields"]]}
-//                           </Text>
-                          
-                       
-//                           <Box direction="horizontal" gap="SP2" align="center">
-//                             <input
-//                               type="checkbox"
-//                               id={`visible-${key}`}
-//                               checked={config.visible}
-//                               onChange={(e) =>
-//                                 setForm({
-//                                   ...form,
-//                                   fields: {
-//                                     ...form.fields,
-//                                     [key]: { ...config, visible: e.target.checked },
-//                                   },
-//                                 })
-//                               }
-//                               disabled={isLoading || isSaving}
-//                               style={{ margin: 0 }}
-//                             />
-//                             <label 
-//                               htmlFor={`visible-${key}`} 
-//                               style={{ 
-//                                 fontSize: '13px', 
-//                                 margin: 0,
-//                                 cursor: isLoading || isSaving ? 'not-allowed' : 'pointer'
-//                               }}
-//                             >
-//                               Show field
-//                             </label>
-//                           </Box>
-                          
-                       
-//                           <Dropdown
-//                             placeholder="Select width"
-//                             options={[
-//                               { id: "half", value: "Half Width (50%)" },
-//                               { id: "full", value: "Full Width (100%)" },
-//                             ]}
-//                             selectedId={config.width}
-//                             onSelect={(option) =>
-//                               setForm({
-//                                 ...form,
-//                                 fields: {
-//                                   ...form.fields,
-//                                   [key]: {
-//                                     ...config,
-//                                     width: option.id as "half" | "full",
-//                                   },
-//                                 },
-//                               })
-//                             }
-//                             disabled={isLoading || isSaving}
-//                           />
-//                         </Box>
-//                       ))}
-//                     </Box>
-//                   </div>
-//                 </Box>
-
-//                 <Divider />
-
-//                 <Box direction="horizontal" gap="SP3" align="right">
-//                   <Button
-//                     priority="secondary"
-//                     onClick={handleSave}
-//                     disabled={isSaving || isLoading}
-//                   >
-//                     {isSaving ? "Saving..." : "Save Changes"}
-//                   </Button>
-//                 </Box>
-//               </Box>
-//             </Card>
-//           </Box>
-//         </Page.Content>
-//       </Page>
-//     </WixDesignSystemProvider>
-//   );
-// };
-
-// export default FormCustomizationPage;
-
-
-
-import React, { useState, useEffect } from 'react';
-import { savePluginSlot, getPluginSlot } from '../../../backend/crud-quotes.web'; 
-
-
-const availableSlots = [
-
-  { id: 'product-page-above-fold',          position: 'product-page', label: 'Top of Page (Above Fold / Hero)' },
-  { id: 'product-page-title-below',         position: 'product-page', label: 'Below Product Title' },
-  { id: 'product-page-price-below',         position: 'product-page', label: 'Below Price' },
-  { id: 'product-page-description-below',   position: 'product-page', label: 'Below Description' },
-  { id: 'product-page-add-to-cart-below',   position: 'product-page', label: 'Below Add to Cart / Buy Now Buttons' },
-  { id: 'product-page-bottom',              position: 'product-page', label: 'Bottom of Entire Product Page' },
-
-  
-  { id: 'product-page-details-4',           position: 'product-page', label: 'Details Section 4 (near color/size/options)' },
-  { id: 'product-page-details-5',           position: 'product-page', label: 'Details Section 5 (near custom text field)' },
-  { id: 'product-page-details-6',           position: 'product-page', label: 'Details Section 6 (near subscriptions)' },
-  { id: 'product-page-details-7',           position: 'product-page', label: 'Details Section 7 (near quantity & stock info)' },
-  { id: 'product-page-details-8',           position: 'product-page', label: 'Details Section 8 (near Add to Cart area)' },
-  { id: 'product-page-details-9',           position: 'product-page', label: 'Details Section 9 (bottom of details block)' },
-];
-
-const DashboardPage: React.FC = () => {
-  const [selectedSlot, setSelectedSlot] = useState<{
-    id: string;
-    position: string;
-    label: string;
-  } | null>(null);
-
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
-
-  
-  useEffect(() => {
-    const fetchCurrentSlot = async () => {
-      try {
-        const response = await getPluginSlot();
-        if (response.success && response.data) {
-         
-          const found = availableSlots.find(s => s.id === response.data.id);
-          setSelectedSlot(found || availableSlots[0]); 
-        } else {
-          setSelectedSlot(availableSlots[0]);
-        }
-      } catch (err) {
-        console.error('Failed to load current slot:', err);
-        setMessage({ text: 'Failed to load current position', type: 'error' });
-        setSelectedSlot(availableSlots[0]);
-      } finally {
-        setLoading(false);
-      }
+const RequestQuoteSettings: FC = () => {
+  interface FormFields {
+    isExpandedByDefault: boolean;
+    isCollapsed: boolean;
+    showHeading: boolean;
+    headingText: string;
+    userDetails: {
+      name: { enabled: boolean; required: true };
+      email: { enabled: boolean; required: boolean };
+      phone?: { enabled: boolean; required?: boolean };
+      country?: { enabled: boolean; required?: boolean };
+      company?: { enabled: boolean; required?: boolean };
+      quantity?: { enabled: boolean; required?: boolean };
+      message?: { enabled: boolean; required?: boolean };
     };
-
-    fetchCurrentSlot();
-  }, []);
-
-
-  const handleSlotChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const selectedId = e.target.value;
-    const newSlot = availableSlots.find(slot => slot.id === selectedId);
-
-    if (!newSlot) return;
-
-    setSelectedSlot(newSlot);
-    await saveNewSlot(newSlot);
-  };
-
-  
-  const handleSave = () => {
-    if (selectedSlot) {
-      saveNewSlot(selectedSlot);
-    }
-  };
-
-  const saveNewSlot = async (slot: { id: string; position: string; label: string }) => {
-    setSaving(true);
-    setMessage(null);
-
-    try {
-      const response = await savePluginSlot({ selectedSlot: slot });
-      console.log("resposne form slot is ", response)
-      if (response.success) {
-        setMessage({ 
-          text: response.message || 'Position updated successfully! Refresh your product page to see the change.', 
-          type: 'success' 
-        });
-      } else {
-        setMessage({ 
-          text: response.error || 'Failed to update plugin position', 
-          type: 'error' 
-        });
-      }
-    } catch (err: any) {
-      console.error('Save error:', err);
-      setMessage({ 
-        text: err.message || 'Something went wrong. Please try again.', 
-        type: 'error' 
-      });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  if (loading) {
-    return <div style={{ padding: '40px', textAlign: 'center' }}>Loading current plugin position...</div>;
+    submitButton: { text: string };
+    customQuestions: Array<{
+      id: string;
+      label: string;
+      required: boolean;
+      answerType:
+        | "text"
+        | "textarea"
+        | "number"
+        | "email"
+        | "tel"
+        | "checkboxes"
+        | "radio";
+      options?: Array<{
+        id: string;
+        label: string;
+        value: string;
+      }>;
+    }>;
+  }
+  type buttonStyleOptions = "filled" | "underline" | "italic";
+  type IconId = "Plus" | "Down Arrow" | "Blend Icon";
+  interface Styling {
+    FormStyling: {
+      backgroundColor: string;
+      cornerRadius: number;
+      borderColor: string;
+      titleColor: string;
+      titleFontSize: number;
+    };
+    FieldStyling: {
+      labelColor: string;
+      labelFontSize: number;
+      inputBorderColor: string;
+      inputCornerRadius: number;
+    };
+    FormButton: {
+      buttonText: string;
+      regular: {
+        buttonStyle: buttonStyleOptions;
+        backgroundColor: string;
+        cornerRadius: number;
+        textColor: string;
+        borderColor: string;
+        icon: {
+          enabled: boolean;
+          selectedId: IconId;
+          iconColor: string;
+        };
+      };
+      hover: {
+        buttonStyle: buttonStyleOptions;
+        backgroundColor: string;
+        cornerRadius: number;
+        textColor: string;
+        borderColor: string;
+        icon: {
+          enabled: boolean;
+          selectedId: IconId;
+          iconColor: string;
+        };
+      };
+    };
+  }
+  interface ButtonStyling {
+    regular: {
+      buttonStyle: buttonStyleOptions;
+      backgroundColor: string;
+      cornerRadius: number;
+      textColor: string;
+      borderColor: string;
+      icon: {
+        enabled: boolean;
+        selectedId: IconId;
+        iconColor: string;
+      };
+    };
+    hover: {
+      buttonStyle: buttonStyleOptions;
+      backgroundColor: string;
+      cornerRadius: number;
+      textColor: string;
+      borderColor: string;
+      icon: {
+        enabled: boolean;
+        selectedId: IconId;
+        iconColor: string;
+      };
+    };
   }
 
+  const [useDefaultStyle, setUseDefaultStyle] = useState(true);
+  const [showOption, setShowOption] = useState(false);
+  const [regular, setRegular] = useState(false);
+  const [hover, setHover] = useState(false);
+  const [placement, setPlacement] = useState<"above" | "below" | "below-info">(
+    "above",
+  );
+  const [enabelButton, setEnableButton] = useState(false);
+
+  const [icon, setIcon] = useState("");
+  const [enableIcon, setEnableIcon] = useState(true);
+  const [buttonStyle, setButtonStyle] = useState("filled");
+  const [showFormFields, setShowFormFields] = useState(false);
+  const [formStyling, setFormStyling] = useState(false);
+  const [formFields, setFormFields] = useState<FormFields>({
+    isExpandedByDefault: false,
+    isCollapsed: false,
+    showHeading: true,
+    headingText: "Get a Quote",
+    userDetails: {
+      name: { enabled: true, required: true },
+      email: { enabled: true, required: true },
+      phone: { enabled: false },
+      country: { enabled: false },
+      company: { enabled: false },
+      quantity: { enabled: false },
+      message: { enabled: false },
+    },
+    submitButton: { text: "Submit" },
+    customQuestions: [],
+  });
+  const [styling, setStyling] = useState<Styling>({
+    FormStyling: {
+      backgroundColor: "#ffffff",
+      cornerRadius: 8,
+      borderColor: "#e2e8f0",
+      titleColor: "#1a202c",
+      titleFontSize: 18,
+    },
+
+    FieldStyling: {
+      labelColor: "#4a5568",
+      labelFontSize: 14,
+      inputBorderColor: "#cbd5e0",
+      inputCornerRadius: 4,
+    },
+
+    FormButton: {
+      buttonText: "Submit",
+      regular: {
+        buttonStyle: "filled",
+        backgroundColor: "#3182ce",
+        cornerRadius: 6,
+        textColor: "#ffffff",
+        borderColor: "#2b6cb0",
+        icon: {
+          enabled: true,
+          selectedId: "Plus",
+          iconColor: "#ffffff",
+        },
+      },
+
+      hover: {
+        buttonStyle: "filled",
+        backgroundColor: "#2b6cb0",
+        cornerRadius: 6,
+        textColor: "#ffffff",
+        borderColor: "#2c5282",
+        icon: {
+          enabled: true,
+          selectedId: "Plus",
+          iconColor: "#ffffff",
+        },
+      },
+    },
+  });
+
+  const [buttonStyling, setButtonStyling] = useState<ButtonStyling>({
+    regular: {
+      buttonStyle: "filled",
+      backgroundColor: "#2b6cb0",
+      cornerRadius: 6,
+      textColor: "#ffffff",
+
+      borderColor: "#2c5282",
+      icon: {
+        enabled: true,
+        selectedId: "Plus",
+        iconColor: "#ffffff",
+      },
+    },
+    hover: {
+      buttonStyle: "filled",
+      backgroundColor: "#2b6cb0",
+      cornerRadius: 6,
+      textColor: "#ffffff",
+      borderColor: "#2c5282",
+      icon: {
+        enabled: true,
+        selectedId: "Plus",
+        iconColor: "#ffffff",
+      },
+    },
+  });
+
+  const [bgColor, setBgColor] = useState("#000000");
+  const updateQuestion = (
+    index: number,
+    updates: Partial<FormFields["customQuestions"][number]>,
+  ) => {
+    setFormFields((prev) => {
+      const updatedQuestions = [...prev.customQuestions];
+      updatedQuestions[index] = { ...updatedQuestions[index], ...updates };
+      return { ...prev, customQuestions: updatedQuestions };
+    });
+  };
+  const options = [
+    {
+      id: "Plus",
+      label: "Plus",
+      icon: Plus,
+    },
+    {
+      id: "Down Arrow",
+      label: "Down Arrow",
+      icon: AArrowDown,
+    },
+    {
+      id: "Blend Icon",
+      label: "Blend Icon",
+      icon: BlendIcon,
+    },
+  ];
+  const handleSave = async () => {
+    try {
+      console.log("Saving data:", formFields);
+      const response = await saveFieldConfig(formFields);
+      console.log("Repsone is", response);
+    } catch (error) {
+      console.error("Failed to save:", error);
+    }
+  };
+  const handleSaveFormStyling = async () => {
+    try {
+      console.log("Saving data: ", styling);
+      const response = await saveFormCustomization(styling);
+      console.log("Resposne is ", response);
+    } catch (exception) {
+      console.log("Exceptionis ", exception);
+    }
+  };
+  const handleSaveButtonStyling = async (e: any) => {
+    try {
+      console.log("Regular :", buttonStyling.regular);
+      console.log("Hover is ", buttonStyling.hover);
+      const response = await saveButtonCustomization(buttonStyling);
+      console.log("Reponse is", response);
+    } catch (exception) {
+      console.log("Exception is ", exception);
+    }
+  };
   return (
-    <div style={{ 
-      padding: '24px', 
-      maxWidth: '700px', 
-      margin: '0 auto', 
-      fontFamily: 'system-ui, sans-serif' 
-    }}>
-      <h1 style={{ marginBottom: '8px' }}>Quote App Position</h1>
-      <p style={{ color: '#555', marginBottom: '24px' }}>
-        Choose where your Quote app should appear on the product page.
-      </p>
+    <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl">
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+          Request a Quote & Hide Pricing
+        </h1>
+        <p className="mt-2 text-gray-600">
+          Request a quote to get customized pricing tailored to your needs.
+        </p>
+        <div className="mt-10 flex flex-col gap-10 lg:flex-row">
+          <div className="w-full lg:w-5/12 xl:w-4/12 space-y-1">
+            <div className="rounded-lg border bg-white p-5">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-gray-900">
+                  Enable Default Styling
+                </span>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input
+                    type="checkbox"
+                    checked={useDefaultStyle}
+                    onChange={(e) => setUseDefaultStyle(e.target.checked)}
+                  />
+                  <div className="h-6 w-11 rounded-full bg-gray-300 peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition peer-checked:after:translate-x-5 peer-checked:after:border-white"></div>
+                </label>
+              </div>
+            </div>
+            <div className="rounded-lg  justify-between border bg-white p-4 text-gray-500">
+              <button
+                className="flex w-full items-center justify-between text-blue-800 font-medium text-xl"
+                onClick={() => setShowOption(!showOption)}
+              >
+                Placement
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs text-gray-600">
+                  i
+                </span>
+              </button>
+              {showOption && (
+                <div className="mt-4 space-y-2 pt-4">
+                  {[
+                    "Above Add to Cart",
+                    "Below Add To Cart",
+                    "Below Product Information ",
+                  ].map((opt) => (
+                    <button
+                      key={opt}
+                      onClick={() => setPlacement(opt as any)}
+                      className={`w-full rounded-md px-4 py-2 text-left text-sm ${
+                        placement === opt
+                          ? "bg-blue-500 text-blue-700 font-bold"
+                          : "text-black hover:bg-blue"
+                      }`}
+                    >
+                      {opt.replace("-", " ")}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div className="rounded-lg border bg-white p-4 text-gray-500">
+              <button
+                className="flex w-full items-center justify-between text-blue-800 font-medium text-xl"
+                onClick={() => setShowFormFields(!showFormFields)}
+              >
+                Form Fields
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs text-gray-600">
+                  i
+                </span>
+              </button>
+              {showFormFields && (
+                <div className="mt-5 space-y-6 border-t  pt-5">
+                  <div>
+                    <div className="text-sm font-medium text-gray-900 mb-2">
+                      Form Behavior
+                    </div>
+                    <div className="space-y-2">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={formFields.isExpandedByDefault ?? false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFormFields((prev) => ({
+                              ...prev,
+                              isExpandedByDefault: checked,
+                              isCollapsed: checked ? false : prev.isCollapsed,
+                            }));
+                          }}
+                          className="h-4 w-4 text-blue-600 rounded border-gray-300 "
+                        />
+                        <span className="text-sm text-gray-700">
+                          Expanded by Default
+                        </span>
+                      </label>
 
-      <div style={{ marginBottom: '16px' }}>
-        <label 
-          htmlFor="slot-select" 
-          style={{ display: 'block', marginBottom: '8px', fontWeight: 500 }}
-        >
-          Select Plugin Position:
-        </label>
-        <select
-          id="slot-select"
-          value={selectedSlot?.id || ''}
-          onChange={handleSlotChange}
-          disabled={saving}
-          style={{
-            width: '100%',
-            padding: '12px',
-            fontSize: '16px',
-            border: '1px solid #ccc',
-            borderRadius: '6px',
-            backgroundColor: saving ? '#f5f5f5' : 'white',
-          }}
-        >
-          {availableSlots.map(slot => (
-            <option key={slot.id} value={slot.id}>
-              {slot.label}
-            </option>
-          ))}
-        </select>
-      </div>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={formFields.isCollapsed ?? false}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            setFormFields((prev) => ({
+                              ...prev,
+                              isCollapsed: checked,
+                              isExpandedByDefault: checked
+                                ? false
+                                : prev.isExpandedByDefault,
+                            }));
+                          }}
+                          className="h-4 w-4 text-blue-600 rounded border-gray-300 "
+                        />
+                        <span className="text-sm text-gray-700">Collapsed</span>
+                      </label>
+                    </div>
+                  </div>
 
-     
-      <button
-        onClick={handleSave}
-        disabled={saving || !selectedSlot}
-        style={{
-          padding: '12px 24px',
-          backgroundColor: saving ? '#aaa' : '#0066cc',
-          color: 'white',
-          border: 'none',
-          borderRadius: '6px',
-          cursor: saving ? 'not-allowed' : 'pointer',
-          fontSize: '16px',
-        }}
-      >
-        {saving ? 'Saving...' : 'Save Position'}
-      </button>
-     
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-900">
+                      Form Heading
+                    </span>
+                    <label className="relative   items-center">
+                      <input
+                        type="checkbox"
+                        className="sr-only peer"
+                        checked={formFields.showHeading ?? false}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          setFormFields((prev) => ({
+                            ...prev,
+                            showHeading: checked,
+                          }));
+                        }}
+                      />
+                      <div className="h-5 w-10 rounded-full bg-gray-300 peer-checked:bg-green-500 after:absolute after:top-[2px] after:left-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div>
+                    </label>
+                  </div>
+                  {formFields.showHeading && (
+                    <input
+                      type="text"
+                      value={formFields.headingText ?? ""}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setFormFields((prev) => ({
+                          ...prev,
+                          headingText: value,
+                        }));
+                      }}
+                      className="w-full rounded border border-gray-300 px-3 py-2 text-sm "
+                      placeholder="Enter form heading..."
+                    />
+                  )}
 
-      {message && (
-        <div
-          style={{
-            marginTop: '24px',
-            padding: '16px',
-            borderRadius: '8px',
-            backgroundColor: message.type === 'success' ? '#e6ffed' : '#ffebee',
-            color: message.type === 'success' ? '#006400' : '#c62828',
-            border: `1px solid ${message.type === 'success' ? '#a5d6a7' : '#ef9a9a'}`,
-          }}
-        >
-          {message.text}
+                  <div>
+                    <div className="text-sm font-medium text-gray-900 mb-2">
+                      User Details
+                    </div>
+                    <div className="text-sm text-gray-700">
+                      <div className="flex items-center gap-3  py-1">
+                        <span>Name *</span>
+                        <span className="text-gray-500 text-xs italic">
+                          (always required)
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3  py-1">
+                        <span>Email *</span>
+                        <span className="text-gray-500 text-xs italic">
+                          (always required)
+                        </span>
+                      </div>
+
+                      {(
+                        [
+                          "phone",
+                          "country",
+                          "company",
+                          "quantity",
+                          "message",
+                        ] as const
+                      ).map((field) => (
+                        <label
+                          key={field}
+                          className="flex items-center gap-3  py-1"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={
+                              formFields.userDetails[field]?.enabled ?? false
+                            }
+                            onChange={(e) => {
+                              const enabled = e.target.checked;
+                              setFormFields((prev) => ({
+                                ...prev,
+                                userDetails: {
+                                  ...prev.userDetails,
+                                  [field]: {
+                                    enabled,
+                                    required: enabled
+                                      ? (prev.userDetails[field]?.required ??
+                                        false)
+                                      : false,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="h-4 w-4 text-blue-600 rounded border-gray-300 "
+                          />
+                          <span className="capitalize">{field}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-medium text-gray-900">
+                        Add Custom Question
+                      </span>
+                      <label className="relative inline-flex cursor-pointer items-center">
+                        <input
+                          type="checkbox"
+                          className="sr-only peer"
+                          checked={formFields.customQuestions.length > 0}
+                          onChange={(e) => {
+                            const checked = e.target.checked;
+                            if (
+                              checked &&
+                              formFields.customQuestions.length === 0
+                            ) {
+                              setFormFields((prev) => ({
+                                ...prev,
+                                customQuestions: [
+                                  {
+                                    id: crypto.randomUUID(),
+                                    label: "What are you looking for?",
+                                    required: true,
+                                    answerType: "text",
+                                  },
+                                ],
+                              }));
+                            } else if (!checked) {
+                              setFormFields((prev) => ({
+                                ...prev,
+                                customQuestions: [],
+                              }));
+                            }
+                          }}
+                        />
+                        <div className="h-5 w-10 rounded-full bg-gray-300 peer-checked:bg-green-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div>
+                      </label>
+                    </div>
+
+                    {formFields.customQuestions.map((question, index) => (
+                      <div
+                        key={question.id}
+                        className="mb-4 p-3 border border-gray-200 rounded-lg bg-gray-50"
+                      >
+                        <div className="flex gap-2 mb-2">
+                          <input
+                            type="text"
+                            value={question.label}
+                            placeholder="Type your question...*"
+                            className="flex-1 rounded border border-gray-300 px-3 py-2 text-sm"
+                            onChange={(e) =>
+                              updateQuestion(index, { label: e.target.value })
+                            }
+                          />
+
+                          <select
+                            value={question.answerType}
+                            className="rounded border border-gray-300 text-xs px-2"
+                            onChange={(e) => {
+                              const newType = e.target
+                                .value as FormFields["customQuestions"][number]["answerType"];
+                              const updates: any = { answerType: newType };
+                              if (
+                                (newType === "checkboxes" ||
+                                  newType === "radio") &&
+                                !question.options
+                              ) {
+                                updates.options = [
+                                  {
+                                    id: crypto.randomUUID(),
+                                    label: "Option 1",
+                                    value: "option-1",
+                                  },
+                                ];
+                              }
+
+                              updateQuestion(index, updates);
+                            }}
+                          >
+                            <option value="text">Text</option>
+                            <option value="textarea">Textarea</option>
+                            <option value="checkboxes">Checkboxes</option>
+                            <option value="radio">Radio</option>
+                          </select>
+
+                          <button
+                            onClick={() =>
+                              setFormFields((prev) => ({
+                                ...prev,
+                                customQuestions: prev.customQuestions.filter(
+                                  (_, i) => i !== index,
+                                ),
+                              }))
+                            }
+                            className="text-red-500 text-sm px-2"
+                          >
+                            ✕
+                          </button>
+                        </div>
+                        {(question.answerType === "checkboxes" ||
+                          question.answerType === "radio") && (
+                          <div className="ml-4 space-y-2">
+                            {question.options?.map((opt, optIndex) => (
+                              <div
+                                key={opt.id}
+                                className="flex items-center gap-2"
+                              >
+                                <div className="w-2 h-2 rounded-full bg-gray-300"></div>
+                                <input
+                                  type="text"
+                                  value={opt.label}
+                                  placeholder={`Option ${optIndex + 1}`}
+                                  className="flex text-sm border-b border-gray-300"
+                                  onChange={(e) => {
+                                    const newOpts = [
+                                      ...(question.options || []),
+                                    ];
+                                    newOpts[optIndex].label = e.target.value;
+                                    newOpts[optIndex].value = e.target.value
+                                      .toLowerCase()
+                                      .replace(/\s+/g, "-");
+                                    updateQuestion(index, { options: newOpts });
+                                  }}
+                                />
+                                <button
+                                  onClick={() => {
+                                    const newOpts = (
+                                      question.options || []
+                                    ).filter((_, i) => i !== optIndex);
+                                    updateQuestion(index, { options: newOpts });
+                                  }}
+                                  className="text-gray-400 hover:text-red-500"
+                                >
+                                  ✕
+                                </button>
+                              </div>
+                            ))}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const newOpts = [
+                                  ...(question.options || []),
+                                  {
+                                    id: crypto.randomUUID(),
+                                    label: "",
+                                    value: "",
+                                  },
+                                ];
+                                updateQuestion(index, { options: newOpts });
+                              }}
+                              className="text-xs text-blue-600 font-medium mt-1"
+                            >
+                              + Add Option
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+
+                    {formFields.customQuestions.length > 0 && (
+                      <div className="text-right mt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormFields((prev) => ({
+                              ...prev,
+                              customQuestions: [
+                                ...prev.customQuestions,
+                                {
+                                  id: crypto.randomUUID(),
+                                  label: "",
+                                  required: true,
+                                  answerType: "text",
+                                },
+                              ],
+                            }));
+                          }}
+                          className="text-sm text-blue-600 hover:underline font-medium"
+                        >
+                          + Add More Questions
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="text-sm font-medium text-gray-900 mb-2">
+                      Form Button
+                    </div>
+                    <label className="block text-sm text-gray-700 mb-1">
+                      Button Text
+                    </label>
+                    <input
+                      type="text"
+                      value={formFields.submitButton.text ?? "Submit"}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        setFormFields((prev) => ({
+                          ...prev,
+                          submitButton: { text: value },
+                        }));
+                      }}
+                      placeholder="Submit"
+                      className="w-full max-w-xs rounded border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none bg-white"
+                    />
+                  </div>
+
+                  <div className="flex justify-end pt-4">
+                    <button
+                      onClick={handleSave}
+                      className="bg-blue-600 text-white font-medium py-2.5 px-10 rounded-full hover:bg-blue-700 transition duration-150 ease-in-out shadow-sm"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-lg  justify-between border bg-white p-4 text-gray-500">
+              <button
+                className="flex w-full items-center justify-between text-blue-800 font-medium text-xl"
+                onClick={() => setFormStyling(!formStyling)}
+              >
+                Form Styling
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs text-gray-600">
+                  i
+                </span>
+              </button>
+              {formStyling && (
+                <div className="">
+                  <div className="flex justify-between mt-4  space-x-20 mx-2">
+                    <div>
+                      <label className=" text-sm font-medium text-gray-900 mb-2">
+                        Background Color
+                      </label>
+                      <div className="">
+                        <input
+                          type="color"
+                          value={styling.FormStyling.backgroundColor}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setStyling((prev) => ({
+                              ...prev,
+                              FormStyling: {
+                                ...prev.FormStyling,
+                                backgroundColor: value,
+                              },
+                            }));
+                          }}
+                        />
+
+                        <span className="hex-value">
+                          {styling.FormStyling.backgroundColor.toUpperCase()}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className=" text-sm font-medium text-gray-900 mb-2">
+                        Corner Radius
+                      </label>
+                      <div className="">
+                        <input
+                          type="number"
+                          min={0}
+                          value={styling.FormStyling.cornerRadius ?? ""}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            setStyling((prev) => ({
+                              ...prev,
+                              FormStyling: {
+                                ...prev.FormStyling,
+                                cornerRadius: value,
+                              },
+                            }));
+                          }}
+                          className="text-blue-800 border border-gray-800 "
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="felx mt-4 justify-between">
+                    <label className=" text-sm font-medium text-gray-900 mb-2">
+                      Border Color
+                    </label>
+                    <div className="">
+                      <input
+                        type="color"
+                        value={styling.FormStyling.borderColor ?? ""}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setStyling((prev) => ({
+                            ...prev,
+                            FormStyling: {
+                              ...prev.FormStyling,
+                              borderColor: value,
+                            },
+                          }));
+                        }}
+                        className="border border-gray-800"
+                      />
+                      <span className="hex-value">
+                        {styling.FormStyling.borderColor.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="felx mt-4 justify-between">
+                    <label className=" text-sm font-medium text-gray-900 mb-2">
+                      Title Color
+                    </label>
+                    <div className="">
+                      <input
+                        type="color"
+                        value={styling.FormStyling.titleColor ?? ""}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          setStyling((prev) => ({
+                            ...prev,
+                            FormStyling: {
+                              ...prev.FormStyling,
+                              titleColor: value,
+                            },
+                          }));
+                        }}
+                        className="border border-gray-800"
+                      />
+                      <span className="hex-value">
+                        {styling.FormStyling.titleColor.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="felx mt-4 justify-between">
+                    <label className=" font-semibold text-black">
+                      Title Font Size
+                      <div className="">
+                        <input
+                          type="number"
+                          min={0}
+                          value={styling.FormStyling.titleFontSize ?? ""}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            setStyling((prev) => ({
+                              ...prev,
+                              FormStyling: {
+                                ...prev.FormStyling,
+                                titleFontSize: value,
+                              },
+                            }));
+                          }}
+                          className="border border-gray-800"
+                        />
+                      </div>
+                    </label>
+                  </div>
+                  <hr className="border-gray-200 shadow mt-8" />
+                  <div className=" justify-between mt-4  ">
+                    <h1 className="text-blue-900  font-semibold text-xl">
+                      Field Styling
+                    </h1>
+                    <div>
+                      <div className="mt-4  ">
+                        <label className=" text-sm font-medium text-gray-900 mb-2">
+                          Label Style
+                        </label>
+                      </div>
+                      <div className="flex mt-2">
+                        <div>
+                          <label className=" text-sm font-medium text-gray-900 mb-2">
+                            Label Color
+                          </label>
+                          <div className="">
+                            <input
+                              type="color"
+                              value={styling.FieldStyling.labelColor ?? ""}
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setStyling((prev) => ({
+                                  ...prev,
+                                  FieldStyling: {
+                                    ...prev.FieldStyling,
+                                    labelColor: value,
+                                  },
+                                }));
+                              }}
+                              className="border border-gray-800"
+                            />
+                            <span className="hex-value">
+                              {styling.FieldStyling.labelColor.toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mx-8">
+                          <label className=" text-sm font-medium text-gray-900 mb-2">
+                            Font Size
+                          </label>
+                          <div className="">
+                            <input
+                              type="number"
+                              min={0}
+                              value={styling.FieldStyling.labelFontSize}
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                setStyling((prev) => ({
+                                  ...prev,
+                                  FieldStyling: {
+                                    ...prev.FieldStyling,
+                                    labelFontSize: value,
+                                  },
+                                }));
+                              }}
+                              className="text-blue-800  border border-gray-800 "
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <hr className="border-gray-200 shadow mt-8" />
+                    <div>
+                      <div className="mt-4  ">
+                        <label className=" text-sm font-medium text-gray-900 mb-2">
+                          Input Fields
+                        </label>
+                      </div>
+                      <div className="flex mt-2">
+                        <div>
+                          <label className=" text-sm font-medium text-gray-900 mb-2">
+                            Border Color
+                          </label>
+                          <div className="">
+                            <input
+                              type="color"
+                              value={
+                                styling.FieldStyling.inputBorderColor ?? ""
+                              }
+                              onChange={(e) => {
+                                const value = e.target.value;
+                                setStyling((prev) => ({
+                                  ...prev,
+                                  FieldStyling: {
+                                    ...prev.FieldStyling,
+                                    inputBorderColor: value,
+                                  },
+                                }));
+                              }}
+                              className="border border-gray-600"
+                            />
+                            <span className="hex-value">
+                              {styling.FieldStyling.inputBorderColor.toUpperCase()}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="mx-8">
+                          <label className=" text-sm font-medium text-gray-900 mb-2">
+                            Corner Radiusss
+                          </label>
+                          <div className="">
+                            <input
+                              type="number"
+                              min={0}
+                              value={styling.FieldStyling.inputCornerRadius}
+                              onChange={(e) => {
+                                const value = Number(e.target.value);
+                                setStyling((prev) => ({
+                                  ...prev,
+                                  FieldStyling: {
+                                    ...prev.FieldStyling,
+                                    inputCornerRadius: value,
+                                  },
+                                }));
+                              }}
+                              className="text-blue-800 border border-gray-800 "
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <hr className="border-gray-200 shadow mt-8" />
+                  <div className=" justify-between mt-4  ">
+                    <h1 className="text-blue-900  font-semibold text-xl">
+                      Form Button
+                    </h1>
+                    <div>
+                      <div className="flex-col">
+                        <div>
+                          <span className="text-black ">Button Text</span>
+                        </div>
+                        <input
+                          type="text"
+                          value={styling.FormButton.buttonText ?? null}
+                          onChange={(e) => {
+                            const value = e.target.value;
+                            setStyling((prev) => ({
+                              ...prev,
+                              FormButton: {
+                                ...prev.FormButton,
+                                buttonText: value,
+                              },
+                            }));
+                          }}
+                          className="mx-2 border  border-gray-800 text-black p-2 mt-2 bg-gray-100"
+                        />
+                      </div>
+                      <div>
+                        <button
+                          onClick={() => setRegular(!regular)}
+                          className="text-xl font-semibold p-3 text-black"
+                        >
+                          Regular
+                        </button>
+                        {regular && (
+                          <div className="flex-col mt-2  gap-5">
+                            <div className="text-black font-m">
+                              Button Style
+                              {["Filled", "UnderLine", "Italic"].map(
+                                (style) => (
+                                  <label
+                                    key={style}
+                                    className="flex mt-4 items-center"
+                                  >
+                                    <input
+                                      type="radio"
+                                      name="form-button-regular"
+                                      value={style.toLowerCase()}
+                                      checked={
+                                        styling.FormButton.regular
+                                          .buttonStyle === style.toLowerCase()
+                                      }
+                                      onChange={() => {
+                                        setStyling((prev) => ({
+                                          ...prev,
+                                          FormButton: {
+                                            ...prev.FormButton,
+                                            regular: {
+                                              ...prev.FormButton.regular,
+                                              buttonStyle:
+                                                style.toLowerCase() as buttonStyleOptions,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                    />
+
+                                    <span>{style}</span>
+                                  </label>
+                                ),
+                              )}
+                            </div>
+
+                            <div className="flex justify-between mt-4  space-x-20 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Background Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={
+                                      styling.FormButton.regular
+                                        .backgroundColor ?? ""
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          regular: {
+                                            ...prev.FormButton.regular,
+                                            backgroundColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                  <span className="hex-value">
+                                    {bgColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Corner Radius
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={
+                                      styling.FormButton.regular.cornerRadius ??
+                                      0
+                                    }
+                                    onChange={(e) => {
+                                      const value = Number(e.target.value);
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          regular: {
+                                            ...prev.FormButton.regular,
+                                            cornerRadius: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-6 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Text Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={
+                                      styling.FormButton.regular.textColor ?? ""
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          regular: {
+                                            ...prev.FormButton.regular,
+                                            textColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                  <span className="hex-value">
+                                    {bgColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-6 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Border Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={
+                                      styling.FormButton.regular.borderColor
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          regular: {
+                                            ...prev.FormButton.regular,
+                                            borderColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+
+                                  <span className="hex-value">
+                                    {styling.FormButton.regular.borderColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <hr className="border-gray-200 shadow mt-8" />
+                              <div className="flex space-x-60 text-black font-semibold mt-3">
+                                <div className="text-black font-semibold">
+                                  Icon
+                                </div>
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    checked={enableIcon}
+                                    onChange={(e) =>
+                                      setEnableIcon(e.target.checked)
+                                    }
+                                    className="border border-gray-800"
+                                  />
+                                </div>
+                              </div>
+
+                              {enableIcon && (
+                                <div className=" flex-col ">
+                                  <div className="text-black text-m font-semibold mt-3 ">
+                                    Choose an icon
+                                  </div>
+                                  <div className="flex mt-3 gap-4">
+                                    {options.map((opt) => (
+                                      <label
+                                        key={opt.id}
+                                        className="cursor-pointer"
+                                      >
+                                        <input
+                                          type="radio"
+                                          name="regular-icon"
+                                          value={opt.id}
+                                          checked={
+                                            styling.FormButton.regular.icon
+                                              .selectedId === opt.id
+                                          }
+                                          onChange={() => {
+                                            setStyling((prev) => ({
+                                              ...prev,
+                                              FormButton: {
+                                                ...prev.FormButton,
+                                                regular: {
+                                                  ...prev.FormButton.regular,
+                                                  icon: {
+                                                    ...prev.FormButton.regular
+                                                      .icon,
+                                                    selectedId:
+                                                      opt.id as IconId,
+                                                  },
+                                                },
+                                              },
+                                            }));
+                                          }}
+                                          className="hidden"
+                                        />
+                                        <div
+                                          className={`flex flex-col items-center p-4 border-2 rounded-xl transition
+         ${
+           styling.FormButton.regular.icon.selectedId === opt.id
+             ? "border-blue-600 bg-blue-50"
+             : "border-gray-200 bg-white"
+         }`}
+                                        >
+                                          <opt.icon
+                                            size={24}
+                                            className="text-gray-900"
+                                          />
+                                          <span className="text-xs mt-1">
+                                            {opt.label}
+                                          </span>
+                                        </div>
+                                      </label>
+                                    ))}
+                                  </div>
+
+                                  <div className="mt-6 mx-2">
+                                    <div>
+                                      <label className=" text-sm flex font-medium text-gray-900 mb-2">
+                                        Icon Color
+                                      </label>
+                                      <div className="">
+                                        <input
+                                          type="color"
+                                          value={
+                                            styling.FormButton.regular.icon
+                                              .iconColor
+                                          }
+                                          onChange={(e) => {
+                                            const value = e.target.value;
+                                            setStyling((prev) => ({
+                                              ...prev,
+                                              FormButton: {
+                                                ...prev.FormButton,
+                                                regular: {
+                                                  ...prev.FormButton.regular,
+                                                  icon: {
+                                                    ...prev.FormButton.regular
+                                                      .icon,
+                                                    iconColor: value,
+                                                  },
+                                                },
+                                              },
+                                            }));
+                                          }}
+                                          className="border border-gray-800"
+                                        />
+                                        <span className="hex-value">
+                                          {styling.FormButton.regular.icon.iconColor.toUpperCase()}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div></div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        <hr className="border-gray-200 shadow mt-2" />
+                        <button
+                          onClick={() => setHover(!hover)}
+                          className="text-xl font-semibold p-3 text-black"
+                        >
+                          Hover
+                        </button>
+                        {hover && (
+                          <div className="flex-col mt-2  gap-5">
+                            <div className="text-black font-m">
+                              Button Style
+                              {["Filled", "UnderLined", "Italic"].map(
+                                (style) => (
+                                  <label
+                                    key={style}
+                                    className="flex mt-4 items-center"
+                                  >
+                                    <input
+                                      type="checkbox"
+                                      name="form-button-hover"
+                                      value={style.toLowerCase()}
+                                      checked={
+                                        styling.FormButton.hover.buttonStyle ===
+                                        style.toLowerCase()
+                                      }
+                                      onChange={(e) => {
+                                        setStyling((prev) => ({
+                                          ...prev,
+                                          FormButton: {
+                                            ...prev.FormButton,
+                                            hover: {
+                                              ...prev.FormButton.hover,
+                                              buttonStyle:
+                                                style.toLowerCase() as buttonStyleOptions,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                      className="mx-2 border border-gray-800"
+                                    />
+                                    <span>{style}</span>
+                                  </label>
+                                ),
+                              )}
+                            </div>
+
+                            <div className="flex justify-between mt-4  space-x-20 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Background Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={
+                                      styling.FormButton.hover
+                                        .backgroundColor ?? ""
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          hover: {
+                                            ...prev.FormButton.hover,
+                                            backgroundColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                  <span className="hex-value">
+                                    {styling.FormButton.hover.backgroundColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Corner Radius
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={
+                                      styling.FormButton.hover.cornerRadius ?? 0
+                                    }
+                                    onChange={(e) => {
+                                      const value = Number(e.target.value);
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          hover: {
+                                            ...prev.FormButton.hover,
+                                            cornerRadius: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-6 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Text Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={
+                                      styling.FormButton.hover.textColor ?? ""
+                                    }
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          hover: {
+                                            ...prev.FormButton.hover,
+                                            textColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+                                  <span className="hex-value">
+                                    {bgColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-6 mx-2">
+                              <div>
+                                <label className=" text-sm font-medium text-gray-900 mb-2">
+                                  Border Color
+                                </label>
+                                <div className="">
+                                  <input
+                                    type="color"
+                                    value={styling.FormButton.hover.borderColor}
+                                    onChange={(e) => {
+                                      const value = e.target.value;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          hover: {
+                                            ...prev.FormButton.hover,
+                                            borderColor: value,
+                                          },
+                                        },
+                                      }));
+                                    }}
+                                    className="border border-gray-800"
+                                  />
+
+                                  <span className="hex-value">
+                                    {styling.FormButton.hover.borderColor.toUpperCase()}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <hr className="border-gray-200 shadow mt-8" />
+                              <div className="flex space-x-60 text-black font-semibold mt-3">
+                                <div className="text-black font-semibold">
+                                  Icon
+                                </div>
+                                <div>
+                                  <input
+                                    type="checkbox"
+                                    checked={enableIcon}
+                                    onChange={(e) =>
+                                      setEnableIcon(e.target.checked)
+                                    }
+                                    className="border border-gray-800"
+                                  />
+                                </div>
+                              </div>
+
+                              {enableIcon && (
+                                <div className=" flex-col ">
+                                  <div className="text-black text-m font-semibold mt-3 ">
+                                    Choose an icon
+                                  </div>
+                                  <div className="flex mt-3">
+                                    {options.map((options) => (
+                                      <label
+                                        key={options.id}
+                                        className="space-x-8"
+                                      >
+                                        <input
+                                          type="radio"
+                                          name="buttonStyle"
+                                          value={options.id}
+                                          checked={
+                                            styling.FormButton.hover.icon
+                                              .selectedId === options.id
+                                          }
+                                          onChange={(e) =>
+                                            setStyling((prev) => ({
+                                              ...prev,
+                                              FormButton: {
+                                                ...prev.FormButton,
+                                                hover: {
+                                                  ...prev.FormButton.hover,
+                                                  icon: {
+                                                    ...prev.FormButton.hover
+                                                      .icon,
+                                                    selectedId:
+                                                      options.id as IconId,
+                                                  },
+                                                },
+                                              },
+                                            }))
+                                          }
+                                          className="hidden "
+                                        />
+                                        <div
+                                          className={`flex flex-col  justify-center p-4 border-2 rounded-xl transition
+                                      ${
+                                        styling.FormButton.hover.icon
+                                          .selectedId === options.id
+                                          ? "border-blue-600 bg-blue-50"
+                                          : "border-gray-200 bg-white"
+                                      }`}
+                                        >
+                                          <options.icon
+                                            size={24}
+                                            className="color-gray-900"
+                                          />
+                                        </div>
+                                      </label>
+                                    ))}
+                                  </div>
+
+                                  <div className="mt-6 mx-2">
+                                    <div>
+                                      <label className=" text-sm flex font-medium text-gray-900 mb-2">
+                                        Icon Color
+                                      </label>
+                                      <div className="">
+                                        <input
+                                          type="color"
+                                          value={
+                                            styling.FormButton.hover.icon
+                                              .iconColor
+                                          }
+                                          onChange={(e) => {
+                                            const value = e.target.value;
+                                            setStyling((prev) => ({
+                                              ...prev,
+                                              FormButton: {
+                                                ...prev.FormButton,
+                                                hover: {
+                                                  ...prev.FormButton.hover,
+                                                  icon: {
+                                                    ...prev.FormButton.hover
+                                                      .icon,
+                                                    iconColor: value,
+                                                  },
+                                                },
+                                              },
+                                            }));
+                                          }}
+                                          className="border border-gray-800"
+                                        />
+                                        <span className="hex-value"></span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div></div>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        )}
+
+                        <hr className="border-gray-200 shadow" />
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleSaveFormStyling}
+                      className="text-black p-4 rounded-xl bg-blue-600 mt-8 "
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-lg  justify-between border bg-white p-4 text-gray-500">
+              <button
+                className="flex w-full items-center justify-between text-blue-800 font-medium text-xl"
+                onClick={() => setEnableButton(!enabelButton)}
+              >
+                Button Styling
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-gray-200 text-xs text-gray-600">
+                  i
+                </span>
+              </button>
+              {enabelButton && (
+                <div>
+                  <div>
+                    <button
+                      onClick={() => setRegular(!regular)}
+                      className="text-xl font-semibold p-3 text-black"
+                    >
+                      Regular
+                    </button>
+                    {regular && (
+                      <div className="flex-col mt-2  gap-5">
+                        <div className="text-black font-m">
+                          Button Style
+                          {["Filled", "UnderLine", "Italic"].map((style) => (
+                            <label
+                              key={style}
+                              className="flex mt-4 items-center"
+                            >
+                              <input
+                                type="radio"
+                                name="buttonStyle-r"
+                                value={style.toLowerCase()}
+                                checked={
+                                  buttonStyling.regular.buttonStyle ===
+                                  style.toLowerCase()
+                                }
+                                onChange={() => {
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      buttonStyle:
+                                        style.toLowerCase() as buttonStyleOptions,
+                                    },
+                                  }));
+                                }}
+                              />
+
+                              <span>{style}</span>
+                            </label>
+                          ))}
+                        </div>
+
+                        <div className="flex justify-between mt-4  space-x-20 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Background Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={
+                                  buttonStyling.regular.backgroundColor ?? ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      backgroundColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                              <span className="hex-value">
+                                {buttonStyling.regular.backgroundColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Corner Radius
+                            </label>
+                            <div className="">
+                              <input
+                                type="number"
+                                min={0}
+                                value={buttonStyling.regular.cornerRadius ?? 0}
+                                onChange={(e) => {
+                                  const value = Number(e.target.value);
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      cornerRadius: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Text Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={buttonStyling.regular.textColor ?? ""}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      textColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                              <span className="hex-value">
+                                {buttonStyling.regular.textColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Border Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={buttonStyling.regular.borderColor}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      borderColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+
+                              <span className="hex-value">
+                                {buttonStyling.regular.borderColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <hr className="border-gray-200 shadow mt-8" />
+                          <div className="flex space-x-60 text-black font-semibold mt-3">
+                            <div className="text-black font-semibold">Icon</div>
+                            <div>
+                              <input
+                                type="checkbox"
+                                checked={enableIcon}
+                                onChange={(e) =>
+                                  setEnableIcon(e.target.checked)
+                                }
+                                className="border border-gray-800"
+                              />
+                            </div>
+                          </div>
+
+                          {enableIcon && (
+                            <div className=" flex-col ">
+                              <div className="text-black text-m font-semibold mt-3 ">
+                                Choose an icon
+                              </div>
+
+                              <div className="flex mt-3">
+                                {options.map((options) => (
+                                  <label key={options.id} className="space-x-8">
+                                    <input
+                                      type="radio"
+                                      name="buttonStyle"
+                                      value={options.id}
+                                      checked={
+                                        buttonStyling.regular.icon
+                                          .selectedId === options.id
+                                      }
+                                      onChange={(e) => {
+                                        const value = e.target.value;
+                                        setButtonStyling((prev) => ({
+                                          ...prev,
+
+                                          regular: {
+                                            ...prev.regular,
+                                            icon: {
+                                              ...prev.regular.icon,
+                                              selectedId: options.id as IconId,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                      className="hidden "
+                                    />
+
+                                    <div
+                                      className={`flex flex-col  justify-center p-4 border-2 rounded-xl transition
+                                      ${
+                                        buttonStyling.regular.icon
+                                          .selectedId === options.id
+                                          ? "border-blue-600 bg-blue-50"
+                                          : "border-gray-200 bg-white"
+                                      }`}
+                                    >
+                                      <options.icon
+                                        size={24}
+                                        className="color-gray-900"
+                                      />
+                                    </div>
+                                  </label>
+                                ))}
+                              </div>
+
+                              <div className="mt-6 mx-2">
+                                <div>
+                                  <label className=" text-sm flex font-medium text-gray-900 mb-2">
+                                    Icon Color
+                                  </label>
+                                  <div className="">
+                                    <input
+                                      type="color"
+                                      value={
+                                        buttonStyling.regular.icon.iconColor
+                                      }
+                                      onChange={(e) => {
+                                        const value = e.target.value;
+                                        setButtonStyling((prev) => ({
+                                          ...prev,
+
+                                          regular: {
+                                            ...prev.regular,
+                                            icon: {
+                                              ...prev.regular.icon,
+                                              iconColor: value,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                      className="border border-gray-800"
+                                    />
+                                    <span className="hex-value">
+                                      {buttonStyling.regular.icon.iconColor.toUpperCase()}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div></div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    <hr className="border-gray-200 shadow mt-2" />
+                    <button
+                      onClick={() => setHover(!hover)}
+                      className="text-xl font-semibold p-3 text-black"
+                    >
+                      Hover
+                    </button>
+                    {hover && (
+                      <div className="flex-col mt-2  gap-5">
+                        <div className="text-black font-m">
+                          Button Style
+                          {["Filled", "UnderLine", "Italic"].map((style) => (
+                            <label
+                              key={style}
+                              className="flex mt-4 items-center"
+                            >
+                              <input
+                                type="radio"
+                                name="buttonStyle-h"
+                                value={style.toLowerCase()}
+                                checked={
+                                  buttonStyling.hover.buttonStyle ===
+                                  style.toLowerCase()
+                                }
+                                onChange={() => {
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      buttonStyle:
+                                        style.toLowerCase() as buttonStyleOptions,
+                                    },
+                                  }));
+                                }}
+                              />
+
+                              <span>{style}</span>
+                            </label>
+                          ))}
+                        </div>
+                        <div className="flex justify-between mt-4  space-x-20 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Background Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={
+                                  buttonStyling.hover.backgroundColor ?? ""
+                                }
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      backgroundColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                              <span className="hex-value">
+                                {buttonStyling.hover.backgroundColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Corner Radius
+                            </label>
+                            <div className="">
+                              <input
+                                type="number"
+                                min={0}
+                                value={buttonStyling.hover.cornerRadius ?? 0}
+                                onChange={(e) => {
+                                  const value = Number(e.target.value);
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      cornerRadius: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Text Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={buttonStyling.hover.textColor ?? ""}
+                                onChange={(e) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      textColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+                              <span className="hex-value">
+                                {buttonStyling.hover.textColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="mt-6 mx-2">
+                          <div>
+                            <label className=" text-sm font-medium text-gray-900 mb-2">
+                              Border Color
+                            </label>
+                            <div className="">
+                              <input
+                                type="color"
+                                value={buttonStyling.hover.borderColor}
+                                onChange={(e: any) => {
+                                  const value = e.target.value;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      borderColor: value,
+                                    },
+                                  }));
+                                }}
+                                className="border border-gray-800"
+                              />
+
+                              <span className="hex-value">
+                                {buttonStyling.hover.borderColor.toUpperCase()}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <hr className="border-gray-200 shadow mt-8" />
+                          <div className="flex space-x-60 text-black font-semibold mt-3">
+                            <div className="text-black font-semibold">Icon</div>
+                            <div>
+                              <input
+                                type="checkbox"
+                                checked={enableIcon}
+                                onChange={(e) =>
+                                  setEnableIcon(e.target.checked)
+                                }
+                                className="border border-gray-800"
+                              />
+                            </div>
+                          </div>
+
+                          {enableIcon && (
+                            <div className=" flex-col ">
+                              <div className="text-black text-m font-semibold mt-3 ">
+                                Choose an icon
+                              </div>
+                              <div className="flex mt-3">
+                                {options.map((options) => (
+                                  <label key={options.id} className="space-x-8">
+                                    <input
+                                      type="radio"
+                                      name="buttonStyle"
+                                      value={options.id}
+                                      checked={
+                                        buttonStyling.hover.icon.selectedId ==
+                                        options.id
+                                      }
+                                      onChange={(e) => {
+                                        setButtonStyling((prev) => ({
+                                          ...prev,
+                                          hover: {
+                                            ...prev.hover,
+                                            icon: {
+                                              ...prev.hover.icon,
+                                              selectedId: options.id as IconId,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                      className="hidden"
+                                    />
+
+                                    <div
+                                      className={`flex flex-col  justify-center p-4 border-2 rounded-xl transition
+                                      ${
+                                        buttonStyling.hover.icon.selectedId ===
+                                        options.id
+                                          ? "border-blue-600 bg-blue-50"
+                                          : "border-gray-200 bg-white"
+                                      }`}
+                                    >
+                                      <options.icon
+                                        size={24}
+                                        className="color-gray-900"
+                                      />
+                                    </div>
+                                  </label>
+                                ))}
+                              </div>
+
+                              <div className="mt-6 mx-2">
+                                <div>
+                                  <label className=" text-sm flex font-medium text-gray-900 mb-2">
+                                    Icon Color
+                                  </label>
+                                  <div className="">
+                                    <input
+                                      type="color"
+                                      value={buttonStyling.hover.icon.iconColor}
+                                      onChange={(e) => {
+                                        const value = e.target.value;
+                                        setButtonStyling((prev) => ({
+                                          ...prev,
+
+                                          hover: {
+                                            ...prev.hover,
+                                            icon: {
+                                              ...prev.hover.icon,
+                                              iconColor: value,
+                                            },
+                                          },
+                                        }));
+                                      }}
+                                      className="border border-gray-800"
+                                    />
+                                    <span className="hex-value">
+                                      {buttonStyling.hover.icon.iconColor.toUpperCase()}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+
+                              <div></div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    <hr className="border-gray-200 shadow" />
+                    <button
+                      className="bg-blue-400 p-4 flex rounded-2xl text-xl"
+                      onClick={handleSaveButtonStyling}
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      )}
-
-      <div style={{ 
-        marginTop: '32px', 
-        fontSize: '14px', 
-        color: '#666', 
-        lineHeight: 1.5 
-      }}>
-        <strong>Note:</strong> After changing the position, refresh the product page in the Wix Editor or on your live site to see the update. Some slots may behave slightly differently depending on your product page layout (New vs Classic).
       </div>
     </div>
   );
 };
-
-export default DashboardPage;
+export default RequestQuoteSettings;

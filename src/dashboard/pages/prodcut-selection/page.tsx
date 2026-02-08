@@ -17,11 +17,10 @@ import {
   loadProducts,
   getProductSelections,
   toggleProductSelection,
+  
 } from "../../../backend/crud-quotes.web";
 
-const PRODUCTS_PER_PAGE = 12;
-
-// Helper to generate a working thumbnail URL (uses Wix's fit transformation)
+const PRODUCTS_PER_PAGE = 10;
 const getProductImageUrl = (imageString?: string, width = 80, height = 80): string | undefined => {
   if (!imageString || !imageString.startsWith("wix:image://v1/")) {
     return undefined;
@@ -33,7 +32,7 @@ const getProductImageUrl = (imageString?: string, width = 80, height = 80): stri
   const uploadId = match[1];
   const filename = match[2];
 
-  // Use Wix's built-in transformation endpoint – this often bypasses 403 issues for thumbnails
+  
   return `https://static.wixstatic.com/media/${uploadId}/v1/fit/w_${width},h_${height},al_c,q_80/${filename}`;
 };
 

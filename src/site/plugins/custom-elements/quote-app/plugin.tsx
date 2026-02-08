@@ -1,592 +1,560 @@
-import React, { type FC, useState, useEffect } from 'react';
-import ReactDOM from 'react-dom';
-import reactToWebComponent from 'react-to-webcomponent';
-import styles from './plugin.module.css';
-import { submitQuote, loadFieldConfig, getFormCustomization, isProductEnabled, loadButtonCustomization } from '../../../../backend/crud-quotes.web';
+import React, { FC, useEffect, useState } from "react";
+import ReactDOM from "react-dom";
+import reactToWebComponent from "react-to-webcomponent";
+import styles from "./plugin.module.css";
+import "../../../../../../inquiry/src/index.css";
+import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
+import {
+  submitQuote,
+  loadFieldConfig,
+  isProductEnabled,
+  getFormCustomization,
+  loadButtonCustomization,
+  getProductStatus,
+} from "../../../../backend/crud-quotes.web";
 
-interface FormCustomization {
-  backgroundColor: string;
-  borderColor: string;
-  borderRadius: number;
-  buttonBgColor: string;
-  buttonBorderRadius: number;
-  buttonTextColor: string;
-  fields: Record<string, { visible: boolean; width: string }>;
-  formWidth: number;
-  inputBorderColor: string;
-  inputBorderRadius: number;
-  inputHeight: number;
-  labelColor: string;
-  labelFontSize: number;
-  padding: number;
-  titleColor: string;
-  titleFontSize: number;
-  titleText: string;
+interface UserDetailField {
+  enabled?: boolean;
+  required?: boolean;
 }
 
-type Props = {
-  productId?: string;
-};
+interface CustomQuestionOption {
+  id: string;
+  label: string;
+  value: string;
+}
+
+interface CustomQuestion {
+  id: string;
+  label: string;
+  required: boolean;
+  answerType:
+    | "text"
+    | "textarea"
+    | "number"
+    | "email"
+    | "tel"
+    | "checkboxes"
+    | "radio";
+  options?: CustomQuestionOption[];
+}
+
+interface FormFields {
+  isExpandedByDefault: boolean;
+  isCollapsed: boolean;
+  showHeading: boolean;
+  headingText: string;
+  userDetails: Record<string, UserDetailField>;
+  submitButton: { text: string };
+  customQuestions: CustomQuestion[];
+}
+
+type Props = { productId?: string };
 
 const CustomElement: FC<Props> = ({ productId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
-  const [isLoadingConfig, setIsLoadingConfig] = useState(true);
-  const [isProductAllowed, setIsProductAllowed] = useState(false);
-  const [isCheckingProduct, setIsCheckingProduct] = useState(true); 
-  const [buttonCustomization, setButtonCustomization] = useState<any>(null);
-  const [formCustomization, setFormCustomization] = useState<FormCustomization | null>(null);
+  const [formConfig, setFormConfig] = useState<FormFields | null>(null);
+  const [formData, setFormData] = useState<Record<string, any>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [fieldVisibility, setFieldVisibility] = useState({
-    name: true, email: true, phone: true, country: true,
-    company: true, quantity: true, message: true
-  });
-
-  
-  console.log("Received productId:", productId);
-
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    country: '',
-    company: '',
-    quantity: '',
-    message: '',
-  });
-
-  const getFormContainerStyle = (): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return {
-      backgroundColor: formCustomization.backgroundColor,
-      borderRadius: `${formCustomization.borderRadius}px`,
-      border: `2px solid ${formCustomization.borderColor}`,
-      padding: `${formCustomization.padding}px`,
-      width: `${formCustomization.formWidth}px`,
-      maxWidth: "100%",
-      boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-      boxSizing: 'border-box' as const
-    };
+  const [isProductAllowed, setIsProductAllowed] = useState(false);
+  const [customFormStyle, setCustomFormStyle] = useState<any>(null);
+  const [isLoadingStyle, setIsLoadingStyle] = useState(true);
+  const [isHovered, setIsHovered] = useState(false);
+  const [buttonHovered, setButtonHovered] = useState(false);
+  const [buttonStyling, setButtonStyling] = useState<any>(null);
+  const ICON_MAP: Record<string, LucideIcon> = {
+    Plus,
+    "Down Arrow": AArrowDown,
+    "Blend Icon": BlendIcon,
   };
-
-
-
-
-  const getInputStyle = (): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return {
-      border: `1px solid ${formCustomization.inputBorderColor}`,
-      borderRadius: formCustomization.inputBorderRadius,
-      height: formCustomization.inputHeight,
-      padding: '0 12px',
-      width: '100%',
-      boxSizing: 'border-box' as const
-    };
-  };
-
-  const getLabelStyle = (): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return {
-      color: formCustomization.labelColor,
-      fontSize: formCustomization.labelFontSize,
-      fontWeight: 500 as const,
-      display: 'block',
-      marginBottom: '6px'
-    };
-  };
-
-  const getTitleStyle = (): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return {
-      color: formCustomization.titleColor,
-      fontSize: `${formCustomization.titleFontSize}px`,
-      fontWeight: "bold" as const
-    };
-  };
-
-  const getSubmitButtonStyle = (): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return {
-      backgroundColor: formCustomization.buttonBgColor,
-      color: formCustomization.buttonTextColor,
-      borderRadius: formCustomization.buttonBorderRadius,
-      padding: '12px 32px',
-      border: 'none',
-      fontWeight: 600 as const,
-      fontSize: '15px',
-      cursor: 'pointer',
-      transition: 'all 0.2s ease'
-    };
-  };
-
-  const getFieldStyle = (fieldWidth: string): React.CSSProperties => {
-    if (!formCustomization) return {};
-    return fieldWidth === 'full' ? 
-      { width: '100%', marginBottom: '18px' } : 
-      { flex: 1, marginBottom: '18px' };
-  };
-
-  const getIcon = (iconType: string) => {
-    const icons: Record<string, string> = {
-      arrow: '→',
-      check: '✓',
-      star: '★',
-      heart: '♥',
-      mail: '✉',
-      cart: '🛒',
-      user: '👤',
-    };
-    return icons[iconType] || '';
-  };
-
-  useEffect(() => {
-    const fetchFrom = async () => {
-      try {
-        const response = await getFormCustomization();
-
-        console.log("Response from form is ", response);
-        if (response.success && response.data) {
-          setFormCustomization(response.data);
-        }
-      } catch (exception: any) {
-        console.log("The err is ", exception);
-      }
-      
-    };
-    fetchFrom();
-  }, []);
-
-  useEffect(() => {
-    const button = async () => {
-      try {
-        const response = await loadButtonCustomization();
-        console.log("Response from button is ", response);
-        if (response && response.data) {
-          setButtonCustomization(response.data);
-        }
-      } catch (err) {
-        console.log("Err in button is ", err);
-      }
-    };
-    button();
-  }, []);
-
-  useEffect(() => {
-    const checkProduct = async () => {
-      if (!productId) {
-        setIsCheckingProduct(false);
-        setIsProductAllowed(false);
-        return;
-      }
-      try {
-        setIsCheckingProduct(true);
-        const enabled = await isProductEnabled(productId);
-        console.log('Product enabled status:', enabled);
-        setIsProductAllowed(enabled);
-      } catch (error) {
-        console.error('Failed to check product status:', error);
-        setIsProductAllowed(false);
-      } finally {
-        setIsCheckingProduct(false);
-      }
-    };
-    checkProduct();
-  }, [productId]);
 
   useEffect(() => {
     const fetchConfig = async () => {
-      setIsLoadingConfig(true); 
       try {
         const config = await loadFieldConfig();
-        console.log('LOADED FROM DB:', config);
-        setFieldVisibility(config);  
-      } catch (error) {
-        console.error('Failed to load config:', error);
-      } finally {
-        setIsLoadingConfig(false); 
+        console.log("Form config", config);
+        setFormConfig(config);
+      } catch (err) {
+        console.error("Failed to load form config", err);
       }
     };
     fetchConfig();
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = isOpen ? 'hidden' : 'unset';
-    return () => { document.body.style.overflow = 'unset'; };
-  }, [isOpen]);
+    if (!productId) return;
+    const checkProduct = async () => {
+      try {
+        const enabled = await isProductEnabled(productId);
+        setIsProductAllowed(enabled);
+      } catch {
+        setIsProductAllowed(false);
+      }
+    };
+    checkProduct();
+  }, [productId]);
+  useEffect(() => {
+    const getButtonCustom = async () => {
+      try {
+        const response = await loadButtonCustomization();
+        console.log("Buttin Custmization laoded", response);
+        setButtonStyling(response?.config);
+        console.log("butonn response", buttonStyling);
+      } catch (err) {
+        console.log("Exeption is", err);
+      }
+    };
+    getButtonCustom();
+  }, []);
 
-  const validateField = (field: string, value: string): string => {
-    if (field === 'email' && value) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(value)) return 'Please enter a valid email address';
-    }
-    if (field === 'phone' && value) {
-      const cleanedPhone = value.replace(/[\s\-\(\)\+]/g, '');
-      const phoneRegex = /^\d+$/;
-      if (!phoneRegex.test(cleanedPhone)) {
-        return 'Please enter a valid phone number (digits only)';
+  useEffect(() => {
+    const getFormCustom = async () => {
+      try {
+        const response = await getFormCustomization();
+        setCustomFormStyle(response.data);
+        console.log("response of form Custom is", response);
+      } catch (exception) {
+        console.log("exception is ", exception);
+      } finally {
+        setIsLoadingStyle(false);
       }
-      if (cleanedPhone.length < 7) {
-        return 'Phone number must be at least 7 digits';
-      }
-      if (cleanedPhone.length > 15) {
-        return 'Phone number cannot exceed 15 digits';
-      }
-    }
-    if (field === 'quantity' && value) {
-      const num = parseInt(value);
-      if (isNaN(num) || num <= 0) return 'Quantity must be a positive number';
-    }
-    return '';
-  };
+    };
+    getFormCustom();
+  }, []);
 
-  const handleChange = (field: string, value: string) => {
+  useEffect(() => {
+    if (formConfig?.isExpandedByDefault) {
+      setIsOpen(true);
+    }
+  }, [formConfig]);
+
+  if (productId && !(window as any)["priceHideCheckDone"]) {
+    (window as any)["priceHideCheckDone"] = true;
+    const checkAndHidePrice = async () => {
+      try {
+        console.log("Auto-checking hide status for productId:", productId);
+
+        const response = await getProductStatus();
+        console.log("Response for status:", response);
+
+        const shouldHide =
+          response?.success && response?.selections?.[productId] === true;
+
+        if (shouldHide) {
+          console.log(`hiding price and add to cart and buy now  ${productId}`);
+          const priceSelectors = ['[class*="price"]'];
+
+          priceSelectors.forEach((sel) => {
+            document.querySelectorAll(sel).forEach((el) => {
+              (el as HTMLElement).style.display = "none";
+            });
+          });
+          const cartSelectors = [
+            '[class*="add-to-cart"]',
+            '[class*="buy-now"]',
+          ];
+
+          const applyHide = (selectors: any) => {
+            selectors.forEach((sel: any) => {
+              const elements = document.querySelectorAll(sel);
+              console.log(
+                `Selector: ${sel} → found ${elements.length} elements`,
+              );
+              elements.forEach((el) => {
+                el.style.display = "none";
+                el.style.visibility = "hidden";
+              });
+            });
+          };
+          applyHide(cartSelectors);
+          setTimeout(() => {
+            applyHide(cartSelectors);
+            console.log("Retry hide for Add to Cart ");
+          }, 1500);
+
+          console.log("Hide commands for price + buttons sent");
+        } else {
+          console.log("No hide needed all visible");
+        }
+      } catch (err) {
+        console.error("Error during hide check:", err);
+      }
+    };
+    checkAndHidePrice();
+  }
+  if (!isProductAllowed || !formConfig || isLoadingStyle || !customFormStyle) {
+    return null;
+  }
+  const buttonRegular = buttonStyling?.regular;
+  const buttonHover = buttonStyling?.hover;
+  const buttonRegualrStyle: React.CSSProperties = {};
+  const buttonHoverStyle: React.CSSProperties = {};
+
+  switch (buttonRegular?.buttonStyle) {
+    case "filled":
+      buttonRegualrStyle.backgroundColor = buttonRegular?.backgroundColor;
+      buttonRegualrStyle.borderColor = buttonRegular?.borderColor;
+      buttonRegualrStyle.color = buttonRegular?.textColor;
+      buttonRegualrStyle.borderRadius = buttonRegular?.cornerRadius;
+      break;
+    case "underline":
+      buttonRegualrStyle.color = buttonRegular?.textColor;
+      buttonRegualrStyle.textDecoration = "underline";
+      buttonRegualrStyle.borderStyle = "none";
+
+      break;
+    case "italic":
+      buttonRegualrStyle.color = buttonRegular?.textColor;
+      buttonRegualrStyle.fontStyle = "italic";
+      buttonRegualrStyle.borderStyle = "none";
+
+      break;
+  }
+  if (buttonHovered && buttonHover) {
+    switch (buttonHover.buttonStyle) {
+      case "filled":
+        buttonHoverStyle.backgroundColor = buttonHover.backgroundColor;
+        buttonHoverStyle.borderColor = buttonHover.borderColor;
+        buttonHoverStyle.color = buttonHover.textColor;
+        buttonHoverStyle.borderRadius = buttonHover?.cornerRadius;
+        break;
+      case "underline":
+        buttonHoverStyle.color = buttonHover.textColor;
+        buttonHoverStyle.textDecoration = "underline";
+        buttonRegualrStyle.borderStyle = "none";
+
+        break;
+      case "italic":
+        buttonHoverStyle.color = buttonHover.textColor;
+        buttonHoverStyle.fontStyle = "italic";
+        buttonRegualrStyle.borderStyle = "none";
+
+        break;
+    }
+  }
+  const regular = customFormStyle?.FormButton?.regular;
+  const buttonStyles: React.CSSProperties = {};
+  const hoverStyles: React.CSSProperties = {};
+  const hover = customFormStyle?.FormButton?.hover;
+  switch (regular?.buttonStyle) {
+    case "filled":
+      buttonStyles.backgroundColor = regular?.backgroundColor;
+      buttonStyles.borderColor = regular?.borderColor;
+      buttonStyles.color = regular?.textColor;
+      buttonStyles.borderRadius = regular.cornerRadius;
+      break;
+    case "underline":
+      buttonStyles.color = regular?.textColor;
+      buttonStyles.textDecoration = "underline";
+      buttonRegualrStyle.borderStyle = "none";
+      break;
+    case "italic":
+      buttonStyles.color = regular?.textColor;
+      buttonStyles.fontStyle = "italic";
+      buttonRegualrStyle.borderStyle = "none";
+      break;
+  }
+  if (isHovered && hover) {
+    switch (hover.buttonStyle) {
+      case "filled":
+        hoverStyles.backgroundColor = hover.backgroundColor;
+        hoverStyles.borderColor = hover.borderColor;
+        hoverStyles.color = hover.textColor;
+        hoverStyles.borderRadius = hover.cornerRadius;
+        break;
+      case "underline":
+        hoverStyles.color = hover.textColor;
+        hoverStyles.borderColor = hover.borderColor;
+        hoverStyles.textDecoration = "underline";
+        break;
+      case "italic":
+        hoverStyles.color = hover.textColor;
+        hoverStyles.borderColor = hover.borderColor;
+        hoverStyles.fontStyle = "italic";
+        break;
+    }
+  }
+
+  const handleChange = (field: string, value: any) => {
     setFormData({ ...formData, [field]: value });
-    if (errors[field]) {
-      const newErrors = { ...errors };
-      delete newErrors[field];
-      setErrors(newErrors);
-    }
   };
-
-  const handleBlur = (field: string, value: string) => {
-    const error = validateField(field, value);
-    if (error) setErrors({ ...errors, [field]: error });
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-    setErrors({});
-    const newErrors: Record<string, string> = {};
-
-    
-    Object.keys(formData).forEach(field => {
-      const fieldConfig = formCustomization?.fields[field];
-      const isVisible = fieldVisibility[field as keyof typeof fieldVisibility];
-      
-      if (fieldConfig?.visible && isVisible) {
-        if (!formData[field as keyof typeof formData]?.toString().trim()) {
-          newErrors[field as string] = `${field.charAt(0).toUpperCase() + field.slice(1)} is required`;
-        }
-        const validationError = validateField(field, formData[field as keyof typeof formData] || '');
-        if (validationError) {
-          newErrors[field as string] = validationError;
-        }
-      }
-    });
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      setIsSubmitting(false);
-      return;
-    }
-
+    if (!formConfig) return;
     try {
-      console.log("Submitting quote for product:", productId);
-      const result = await submitQuote({
-        ...formData,
-        productId,
-      });
-      console.log("Submit result:", result);
-
-      if (result) {
-        setShowSuccess(true);
-        setTimeout(() => {
-          setIsOpen(false);
-          setShowSuccess(false);
-          setFormData({
-            name: "", email: "", phone: "", country: "", company: "", quantity: "", message: "",
-          });
-        }, 2000);
-      }
-    } catch (error: any) {
-      console.error("Submit failed:", error);
-      setErrors({ submit: "Failed to submit quote request" });
+      setIsSubmitting(true);
+      const response = await submitQuote({ ...formData, productId });
+      console.log("response from submit is", response);
+      setFormData({});
+      setIsOpen(false);
+    } catch {
+      setErrors({ submit: "Submission failed" });
     } finally {
       setIsSubmitting(false);
     }
   };
+  const renderField = (fieldName: string, rules: UserDetailField) => {
+    if (!rules.enabled) return null;
+    const type =
+      fieldName === "name"
+        ? "text"
+        : fieldName === "email"
+          ? "email"
+          : fieldName === "phone"
+            ? "tel"
+            : fieldName === "quantity"
+              ? "number"
+              : fieldName === "message"
+                ? "textarea"
+                : "text";
 
-  const countryOptions = [
-    'United States', 'United Kingdom', 'Canada', 'Australia', 'India',
-    'Germany', 'France', 'Japan', 'China', 'Brazil', 'Mexico',
-    'Spain', 'Italy', 'Netherlands', 'Singapore', 'South Korea',
-    'Switzerland', 'Sweden', 'Norway', 'Other',
-  ];
-
-  const SuccessMessage = () => (
-    <div className={styles.successContainer}>
-      <div className={styles.successIcon}>
-        <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
-          <circle cx="32" cy="32" r="30" stroke="#10b981" strokeWidth="4" fill="none" />
-          <path d="M20 32L28 40L44 24" stroke="#10b981" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </div>
-      <h3>Request Submitted!</h3>
-      <p>We'll get back to you shortly.</p>
-    </div>
-  );
-
-  if (isCheckingProduct) {
-    return null;
-  }
-
-  if (!isProductAllowed) {
-    return null;
-  }
-
-  const modalContent = isOpen ? (
-    <div className={styles.modalOverlay} onClick={() => !isSubmitting && !isLoadingConfig && setIsOpen(false)}>
-      <div 
-        className={styles.modalContent} 
-        onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: formCustomization?.formWidth || 950, width: '90%' }}
-      >
-        {showSuccess ? (
-          <SuccessMessage />
+    return (
+      <div key={fieldName} style={{ padding: 12 }}>
+        <label
+          style={{
+            color: customFormStyle?.FieldStyling?.labelColor,
+            fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+          }}
+        >
+          {fieldName} {rules.required && "*"}
+        </label>
+        {type === "textarea" ? (
+          <textarea
+            value={formData[fieldName] || ""}
+            onChange={(e) => handleChange(fieldName, e.target.value)}
+            style={{
+              borderColor: customFormStyle?.FieldStyling?.inputBorderColor,
+              borderRadius: customFormStyle?.FieldStyling?.inputCornerRadius,
+            }}
+            className="border p-4 w-1/2 h-[40px]"
+          />
         ) : (
-          <>
-            <div
-              style={{
-                background: "linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%)",
-                borderRadius: "12px",
-                padding: "80px 20px",
-                overflowX: "auto",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                minHeight: "600px"
-              }}
-            >
-              <form 
-                onSubmit={handleSubmit}
-                style={{ width: "100%", maxWidth: formCustomization?.formWidth || 950 }}
-              >
-                {isLoadingConfig ? (
-                  <div style={{
-                    padding: "120px 20px",
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    textAlign: "center" as const
-                  }}>
-                    <div className={styles.spinner}></div>
-                    <p style={{ marginTop: "16px", color: "#6b7280", fontSize: "16px" }}>
-                      Loading form...
-                    </p>
-                  </div>
-                ) : (
-                  <div style={getFormContainerStyle()}>
-                  
-                    <h2
-                      style={{
-                        ...getTitleStyle(),
-                        marginBottom: "24px",
-                        marginTop: 0,
-                        textAlign: "center" as const,
-                      }}
-                    >
-                      {formCustomization?.titleText || "Request for Quote"}
-                    </h2>
-
-                   
-                    <div
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap" as const,
-                        gap: "18px",
-                      }}
-                    >
-                      {Object.entries(formCustomization?.fields || {}).map(([fieldName, fieldConfig]) => {
-                        const isVisible = fieldVisibility[fieldName as keyof typeof fieldVisibility];
-                        
-                        if (!fieldConfig.visible || !isVisible) return null;
-
-                        const inputType = fieldName === 'email' ? 'email' : 
-                                        fieldName === 'quantity' ? 'number' : 
-                                        fieldName === 'country' ? 'select' : 
-                                        fieldName === 'message' ? 'textarea' : 'text';
-                        
-                        const labelText = fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
-                        const isRequired = true; // You can make this dynamic too
-
-                        return (
-                          <div 
-                            key={fieldName} 
-                            style={getFieldStyle(fieldConfig.width)}
-                          >
-                            <label style={getLabelStyle()}>
-                              {labelText} {isRequired && '*'}
-                            </label>
-                            
-                            {inputType === 'select' ? (
-                              <select 
-                                value={formData.country || ''} 
-                                onChange={(e) => handleChange('country', e.target.value)} 
-                                onBlur={(e) => handleBlur('country', e.target.value)}
-                                disabled={isSubmitting} 
-                                className={errors.country ? styles.errorInput : ''}
-                                style={getInputStyle()}
-                              >
-                                <option value="">Select {labelText.toLowerCase()}</option>
-                                {countryOptions.map(c => (
-                                  <option key={c} value={c}>{c}</option>
-                                ))}
-                              </select>
-                            ) : inputType === 'textarea' ? (
-                              <textarea 
-                                value={formData[fieldName as keyof typeof formData] || ''} 
-                                onChange={(e) => handleChange(fieldName, e.target.value)} 
-                                rows={4} 
-                                disabled={isSubmitting}
-                                className={errors[fieldName as string] ? styles.errorInput : ''}
-                                style={{
-                                  ...getInputStyle(),
-                                  minHeight: '120px',
-                                  resize: 'vertical' as const,
-                                  padding: '12px'
-                                }}
-                              />
-                            ) : (
-                              <input 
-                                type={inputType}
-                                min={inputType === 'number' ? 1 : undefined}
-                                value={formData[fieldName as keyof typeof formData] || ''} 
-                                onChange={(e) => handleChange(fieldName, e.target.value)} 
-                                onBlur={(e) => handleBlur(fieldName, e.target.value)}
-                                disabled={isSubmitting} 
-                                className={errors[fieldName as string] ? styles.errorInput : ''}
-                                style={getInputStyle()}
-                              />
-                            )}
-                            
-                            {errors[fieldName as string] && (
-                              <span className={styles.errorText}>{errors[fieldName as string]}</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                   
-                    {errors.submit && (
-                      <div 
-                        style={{
-                          backgroundColor: '#fee2e2',
-                          color: '#dc2626',
-                          padding: '12px',
-                          borderRadius: '8px',
-                          margin: '20px 0',
-                          textAlign: 'center' as const
-                        }}
-                      >
-                        {errors.submit}
-                      </div>
-                    )}
-
-                    
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "center",
-                        marginTop: "24px",
-                      }}
-                    >
-                      <button 
-                        type="submit"
-                        disabled={isSubmitting}
-                        style={{
-                          ...getSubmitButtonStyle(),
-                          boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                        }}
-                        onMouseEnter={(e) => {
-                          if (!isSubmitting) {
-                            e.currentTarget.style.transform = "translateY(-2px)";
-                            e.currentTarget.style.boxShadow = "0 6px 16px rgba(0,0,0,0.15)";
-                          }
-                        }}
-                        onMouseLeave={(e) => {
-                          e.currentTarget.style.transform = "translateY(0)";
-                          e.currentTarget.style.boxShadow = "0 2px 8px rgba(0,0,0,0.1)";
-                        }}
-                      >
-                        {isSubmitting ? 'Submitting...' : 'Submit Request'}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </form>
-            </div>
-
-            
-            <button 
-              className={styles.closeButton} 
-              onClick={() => setIsOpen(false)} 
-              disabled={isSubmitting || isLoadingConfig}
-              style={{
-                position: 'absolute',
-                top: '20px',
-                right: '20px',
-                background: 'none',
-                border: 'none',
-                fontSize: '24px',
-                cursor: 'pointer',
-                color: '#6b7280'
-              }}
-            >
-              ×
-            </button>
-          </>
+          <input
+            type={type}
+            value={formData[fieldName] || ""}
+            onChange={(e) => {
+              let value = e.target.value;
+              if (fieldName === "phone") value = value.replace(/\D/g, "");
+              handleChange(fieldName, value);
+            }}
+            style={{
+              borderColor: customFormStyle?.FieldStyling?.inputBorderColor,
+              borderRadius: customFormStyle?.FieldStyling?.inputCornerRadius,
+            }}
+            className="border p-2 w-1/2"
+          />
+        )}
+        {errors[fieldName] && (
+          <div className={styles.errorText}>{errors[fieldName]}</div>
         )}
       </div>
-    </div>
-  ) : null;
+    );
+  };
+  const renderCustomQuestion = (q: CustomQuestion) => {
+    const value = formData[q.id];
+    if (
+      q.answerType === "text" ||
+      q.answerType === "email" ||
+      q.answerType === "number" ||
+      q.answerType === "tel"
+    ) {
+      return (
+        <div key={q.id} className="flex  items-center gap-x-6">
+          <label
+            style={{
+              color: customFormStyle?.FieldStyling?.labelColor,
+              fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+            }}
+          >
+            {q.label} {q.required && "*"}
+          </label>
+          <input
+            type={q.answerType}
+            value={value || ""}
+            onChange={(e) => handleChange(q.id, e.target.value)}
+            style={{
+              borderColor: customFormStyle?.FieldStyling?.inputBorderColor,
+              borderRadius: customFormStyle?.FieldStyling?.inputCornerRadius,
+            }}
+            className="border px-3 py-2 w-1/2"
+          />
+        </div>
+      );
+    }
+    if (q.answerType === "textarea") {
+      return (
+        <div key={q.id} style={{ padding: 12 }}>
+          <label
+            style={{
+              color: customFormStyle?.FieldStyling?.labelColor,
+              fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+            }}
+          >
+            {q.label} {q.required && "*"}
+          </label>
+          <textarea
+            value={value || ""}
+            onChange={(e) => handleChange(q.id, e.target.value)}
+            style={{
+              borderColor: customFormStyle?.FieldStyling?.inputBorderColor,
+              borderRadius: customFormStyle?.FieldStyling?.inputCornerRadius,
+            }}
+            className="border"
+          />
+        </div>
+      );
+    }
+
+    if (q.answerType === "checkboxes" || q.answerType === "radio") {
+      return (
+        <div key={q.id} style={{ padding: 12 }}>
+          <label
+            style={{
+              color: customFormStyle?.FieldStyling?.labelColor,
+              fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+            }}
+          >
+            {q.label} {q.required && "*"}
+          </label>
+          {q.options?.map((opt) => (
+            <div key={opt.id}>
+              <input
+                type={q.answerType === "checkboxes" ? "checkbox" : "radio"}
+                name={q.id}
+                checked={
+                  q.answerType === "checkboxes"
+                    ? Array.isArray(value) && value.includes(opt.value)
+                    : value === opt.value
+                }
+                onChange={(e) => {
+                  if (q.answerType === "checkboxes") {
+                    const arr = Array.isArray(value) ? [...value] : [];
+                    if (e.target.checked) arr.push(opt.value);
+                    else arr.splice(arr.indexOf(opt.value), 1);
+                    handleChange(q.id, arr);
+                  } else {
+                    handleChange(q.id, opt.value);
+                  }
+                }}
+              />
+              {opt.label}
+            </div>
+          ))}
+        </div>
+      );
+    }
+
+    return null;
+  };
+
+  const FormContent = (
+    <form
+      onSubmit={handleSubmit}
+      className="p-6 border"
+      style={{
+        backgroundColor: customFormStyle?.FormStyling?.backgroundColor,
+        borderColor: customFormStyle?.FormStyling?.borderColor,
+        borderRadius: customFormStyle?.FormStyling?.cornerRadius,
+      }}
+    >
+      {formConfig.showHeading && (
+        <h2
+          style={{
+            color: customFormStyle?.FormStyling?.titleColor,
+            fontSize: customFormStyle?.FormStyling?.titleFontSize,
+          }}
+        >
+          {formConfig.headingText}
+        </h2>
+      )}
+
+      {Object.entries(formConfig.userDetails).map(([f, r]) =>
+        renderField(f, r),
+      )}
+
+      {formConfig.customQuestions.map(renderCustomQuestion)}
+
+      {errors.submit && <div className={styles.errorText}>{errors.submit}</div>}
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        style={{
+          ...buttonStyles,
+          ...hoverStyles,
+        }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)}
+        className="inline-flex text-xl p-2   "
+      >
+        {customFormStyle.FormButton?.regular?.icon?.enabled &&
+          (() => {
+            const iconConfig = isHovered
+              ? customFormStyle?.FormButton?.hover?.icon
+              : customFormStyle?.FormButton?.regular?.icon;
+
+            if (!iconConfig?.enabled) return null;
+
+            const Icon = ICON_MAP[iconConfig.selectedId];
+            console.log("selecetd Id is ", Icon);
+            return Icon ? (
+              <Icon size={18} style={{ color: iconConfig.iconColor }} />
+            ) : null;
+          })()}
+        {isSubmitting
+          ? "Submitting..."
+          : customFormStyle?.FormButton?.buttonText || "Submit"}
+      </button>
+    </form>
+  );
 
   return (
     <>
-      <div className={styles.root}>
-        <button 
-          className={!buttonCustomization ? styles.requestButton : ''}
-          style={buttonCustomization ? {
-            background: buttonCustomization.useGradient 
-              ? `linear-gradient(${buttonCustomization.gradientDirection}, ${buttonCustomization.bgColor}, ${buttonCustomization.bgColor2})`
-              : buttonCustomization.bgColor,
-            color: buttonCustomization.textColor,
-            borderRadius: `${buttonCustomization.borderRadius}px`,
-            border: `${buttonCustomization.borderWidth}px solid ${buttonCustomization.borderColor}`,
-            fontSize: `${buttonCustomization.fontSize}px`,
-            fontWeight: buttonCustomization.fontWeight,
-            padding: "14px 36px",
-            boxShadow: `${buttonCustomization.shadowOffsetX}px ${buttonCustomization.shadowOffsetY}px ${buttonCustomization.shadowBlur}px ${buttonCustomization.shadowColor}`,
-            cursor: "pointer",
-            transition: "all 0.2s ease",
-            width: buttonCustomization.buttonWidth === "auto" ? "auto" : `${buttonCustomization.buttonWidth}px`,
-            height: buttonCustomization.buttonHeight === "auto" ? "auto" : `${buttonCustomization.buttonHeight}px`,
-            display: "flex",
-            alignItems: "center",
-            gap: "8px",
-            justifyContent: "center",
-          } : {}}
+      {!formConfig.isExpandedByDefault && (
+        <button
+          className="text-blue-400  p-2 flex text-xl"
           onClick={() => setIsOpen(true)}
+          style={{
+            ...buttonHoverStyle,
+            ...buttonRegualrStyle,
+          }}
+          onMouseEnter={() => setButtonHovered(true)}
+          onMouseLeave={() => setButtonHovered(false)}
         >
-          {buttonCustomization && buttonCustomization.icon !== "none" && buttonCustomization.iconPosition === "left" && (
-            <span>{getIcon(buttonCustomization.icon)}</span>
-          )}
-          {buttonCustomization?.labelText || 'Request for Quote'}
-          {buttonCustomization && buttonCustomization.icon !== "none" && buttonCustomization.iconPosition === "right" && (
-            <span>{getIcon(buttonCustomization.icon)}</span>
-          )}
+          {buttonStyling.regular.icon.enabled &&
+            (() => {
+              const iconConfig = buttonHovered
+                ? buttonStyling?.hover?.icon
+                : buttonStyling?.regular?.icon;
+
+              if (!iconConfig?.enabled) return null;
+              const Icon = ICON_MAP[iconConfig.selectedId];
+              return Icon ? (
+                <Icon size={18} style={{ color: iconConfig.iconColor }} />
+              ) : null;
+            })()}
+          {formConfig.submitButton.text || "Request for Quote"}
         </button>
-      </div>
-      {typeof document !== 'undefined' && modalContent && ReactDOM.createPortal(modalContent, document.body)}
+      )}
+      {formConfig.isExpandedByDefault && FormContent}
+      {!formConfig.isExpandedByDefault &&
+        isOpen &&
+        ReactDOM.createPortal(
+          <div className={styles.modalOverlay} onClick={() => setIsOpen(false)}>
+            <div
+              className={styles.modalContent}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {FormContent}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 };
 
-const customElement = reactToWebComponent(CustomElement, React, ReactDOM as any, { 
-  props: ['productId'] 
+export default reactToWebComponent(CustomElement, React, ReactDOM as any, {
+  props: ["productId"],
 });
-export default customElement;
-

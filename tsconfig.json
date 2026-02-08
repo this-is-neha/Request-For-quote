@@ -4,5 +4,5 @@
     "rootDir": "src",
     "types": ["react"]
   },
-  "include": ["src", "postcss.config.js"]
+  "include": ["src", "postcss.config.cjs"]
 }
