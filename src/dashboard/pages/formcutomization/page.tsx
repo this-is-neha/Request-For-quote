@@ -5,7 +5,7 @@ import {
   saveFormCustomization,
 } from "../../../backend/crud-quotes.web";
 import "../../../index.css";
-import { AArrowDown, Plus, BlendIcon } from "lucide-react";
+import { AArrowDown, Plus, BlendIcon, Star } from "lucide-react";
 
 const RequestQuoteSettings: FC = () => {
   interface FormFields {
@@ -68,7 +68,7 @@ const RequestQuoteSettings: FC = () => {
         borderColor: string;
         icon: {
           enabled: boolean;
-          selectedId: IconId;
+          selectedId: IconId | null;
           iconColor: string;
         };
       };
@@ -80,7 +80,7 @@ const RequestQuoteSettings: FC = () => {
         borderColor: string;
         icon: {
           enabled: boolean;
-          selectedId: IconId;
+          selectedId: IconId | null;
           iconColor: string;
         };
       };
@@ -95,7 +95,7 @@ const RequestQuoteSettings: FC = () => {
       borderColor: string;
       icon: {
         enabled: boolean;
-        selectedId: IconId;
+        selectedId: IconId | null;
         iconColor: string;
       };
     };
@@ -107,7 +107,7 @@ const RequestQuoteSettings: FC = () => {
       borderColor: string;
       icon: {
         enabled: boolean;
-        selectedId: IconId;
+        selectedId: IconId | null;
         iconColor: string;
       };
     };
@@ -121,10 +121,7 @@ const RequestQuoteSettings: FC = () => {
     "above",
   );
   const [enabelButton, setEnableButton] = useState(false);
-
-  const [icon, setIcon] = useState("");
   const [enableIcon, setEnableIcon] = useState(true);
-  const [buttonStyle, setButtonStyle] = useState("filled");
   const [showFormFields, setShowFormFields] = useState(false);
   const [formStyling, setFormStyling] = useState(false);
   const [formFields, setFormFields] = useState<FormFields>({
@@ -170,7 +167,7 @@ const RequestQuoteSettings: FC = () => {
         borderColor: "#2b6cb0",
         icon: {
           enabled: true,
-          selectedId: "Plus",
+          selectedId: null,
           iconColor: "#ffffff",
         },
       },
@@ -183,7 +180,7 @@ const RequestQuoteSettings: FC = () => {
         borderColor: "#2c5282",
         icon: {
           enabled: true,
-          selectedId: "Plus",
+          selectedId: null,
           iconColor: "#ffffff",
         },
       },
@@ -200,7 +197,8 @@ const RequestQuoteSettings: FC = () => {
       borderColor: "#2c5282",
       icon: {
         enabled: true,
-        selectedId: "Plus",
+
+        selectedId: null,
         iconColor: "#ffffff",
       },
     },
@@ -212,7 +210,8 @@ const RequestQuoteSettings: FC = () => {
       borderColor: "#2c5282",
       icon: {
         enabled: true,
-        selectedId: "Plus",
+
+        selectedId: null,
         iconColor: "#ffffff",
       },
     },
@@ -258,7 +257,7 @@ const RequestQuoteSettings: FC = () => {
   const handleSaveFormStyling = async () => {
     try {
       console.log("Saving data: ", styling);
-      const response = await saveFormCustomization(styling);
+      const response = await saveFormCustomization(styling as any);
       console.log("Resposne is ", response);
     } catch (exception) {
       console.log("Exceptionis ", exception);
@@ -268,23 +267,23 @@ const RequestQuoteSettings: FC = () => {
     try {
       console.log("Regular :", buttonStyling.regular);
       console.log("Hover is ", buttonStyling.hover);
-      const response = await saveButtonCustomization(buttonStyling);
+      const response = await saveButtonCustomization(buttonStyling as any);
       console.log("Reponse is", response);
     } catch (exception) {
       console.log("Exception is ", exception);
     }
   };
   return (
-    <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-6xl">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+    <div className="bg-gray-50 px-4">
+      <div className="mx-10 ">
+        <h1 className="text-2xl font-bold text-gray-900 mt-5 ">
           Request a Quote & Hide Pricing
         </h1>
         <p className="mt-2 text-gray-600">
           Request a quote to get customized pricing tailored to your needs.
         </p>
         <div className="mt-10 flex flex-col gap-10 lg:flex-row">
-          <div className="w-full lg:w-5/12 xl:w-4/12 space-y-1">
+          <div className="w-full  space-y-1">
             <div className="rounded-lg border bg-white p-5">
               <div className="flex items-center justify-between">
                 <span className="font-medium text-gray-900">
@@ -294,9 +293,10 @@ const RequestQuoteSettings: FC = () => {
                   <input
                     type="checkbox"
                     checked={useDefaultStyle}
+                    className="sr-only peer"
                     onChange={(e) => setUseDefaultStyle(e.target.checked)}
                   />
-                  <div className="h-6 w-11 rounded-full bg-gray-300 peer-checked:bg-blue-600 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition peer-checked:after:translate-x-5 peer-checked:after:border-white"></div>
+                  <div className="h-5 w-10 rounded-full bg-gray-300 peer-checked:bg-green-500 after:absolute after:top-[2px] after:left-[2px] after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-all peer-checked:after:translate-x-5"></div>
                 </label>
               </div>
             </div>
@@ -1178,10 +1178,29 @@ const RequestQuoteSettings: FC = () => {
                                 <div>
                                   <input
                                     type="checkbox"
-                                    checked={enableIcon}
-                                    onChange={(e) =>
-                                      setEnableIcon(e.target.checked)
+                                    checked={
+                                      styling.FormButton.regular.icon.enabled
                                     }
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          regular: {
+                                            ...prev.FormButton.regular,
+                                            icon: {
+                                              ...prev.FormButton.regular.icon,
+                                              enabled: checked,
+                                              selectedId: checked
+                                                ? prev.FormButton.regular.icon
+                                                    .selectedId
+                                                : null,
+                                            },
+                                          },
+                                        },
+                                      }));
+                                    }}
                                     className="border border-gray-800"
                                   />
                                 </div>
@@ -1473,10 +1492,29 @@ const RequestQuoteSettings: FC = () => {
                                 <div>
                                   <input
                                     type="checkbox"
-                                    checked={enableIcon}
-                                    onChange={(e) =>
-                                      setEnableIcon(e.target.checked)
+                                    checked={
+                                      styling.FormButton.hover.icon.enabled
                                     }
+                                    onChange={(e) => {
+                                      const checked = e.target.checked;
+                                      setStyling((prev) => ({
+                                        ...prev,
+                                        FormButton: {
+                                          ...prev.FormButton,
+                                          hover: {
+                                            ...prev.FormButton.hover,
+                                            icon: {
+                                              ...prev.FormButton.hover.icon,
+                                              enabled: checked,
+                                              selectedId: checked
+                                                ? prev.FormButton.hover.icon
+                                                    .selectedId
+                                                : null,
+                                            },
+                                          },
+                                        },
+                                      }));
+                                    }}
                                     className="border border-gray-800"
                                   />
                                 </div>
@@ -1767,10 +1805,23 @@ const RequestQuoteSettings: FC = () => {
                             <div>
                               <input
                                 type="checkbox"
-                                checked={enableIcon}
-                                onChange={(e) =>
-                                  setEnableIcon(e.target.checked)
-                                }
+                                checked={buttonStyling.regular.icon.enabled}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    regular: {
+                                      ...prev.regular,
+                                      icon: {
+                                        ...prev.regular.icon,
+                                        enabled: checked,
+                                        selectedId: checked
+                                          ? prev.regular.icon.selectedId
+                                          : null,
+                                      },
+                                    },
+                                  }));
+                                }}
                                 className="border border-gray-800"
                               />
                             </div>
@@ -2026,10 +2077,23 @@ const RequestQuoteSettings: FC = () => {
                             <div>
                               <input
                                 type="checkbox"
-                                checked={enableIcon}
-                                onChange={(e) =>
-                                  setEnableIcon(e.target.checked)
-                                }
+                                checked={buttonStyling.hover.icon.enabled}
+                                onChange={(e) => {
+                                  const checked = e.target.checked;
+                                  setButtonStyling((prev) => ({
+                                    ...prev,
+                                    hover: {
+                                      ...prev.hover,
+                                      icon: {
+                                        ...prev.hover.icon,
+                                        enabled: checked,
+                                        selectedId: checked
+                                          ? prev.hover.icon.selectedId
+                                          : null,
+                                      },
+                                    },
+                                  }));
+                                }}
                                 className="border border-gray-800"
                               />
                             </div>
@@ -2133,6 +2197,87 @@ const RequestQuoteSettings: FC = () => {
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+          <div className="w-full">
+            <div className="rounded-lg border bg-white p-6  w-full">
+              <div className="w-full bg-white flex justify-between items-center">
+                <div className="text-black font-semibold text-2xl">
+                  Preview in Product Page
+                </div>
+                <div className="text-gray-500 font-medium">Collapsed</div>
+                <hr className="border-gray-200 shadow mt-8" />
+              </div>
+              <div className="mt-10  flex gap-x-10  rounded-lg ">
+                <label className="text-m font-semibold">Home</label>
+                <label className="text-m font-semibold">Shop</label>
+
+                <label className="text-m font-semibold">Product</label>
+              </div>
+              <div className="flex ">
+                <div className="">
+                  <img
+                    src=""
+                    alt="name"
+                    className="border-black border  bg-blue-100 w-60 h-60"
+                  />
+                </div>
+                <div className="text-xl mx-8 font-semibold">
+                  Product Name
+                  <div className="flex gap-x-4 mt-2">
+                    <Star size={14} fill="blue" />
+                    <Star size={14} fill="blue" />
+                    <Star size={14} fill="blue" />
+                    <Star size={14} fill="gray" />
+                    <Star size={14} fill="gray" />
+                  </div>
+                  <span className="text-sm  flex mt-2 text-gray-400">
+                    SKU:12345
+                  </span>
+                  <span className="text-sm ">$12</span>
+                  <span className="text-gray-400 flex mt-2   font-normal text-[16px]">
+                    Choose where the Request for Quote would appear to match
+                    your store layout . Choose the designsof your conponenets
+                  </span>
+                  <span className="text-m mt-8 ">
+                    Size
+                    <select
+                      disabled
+                      className="border flex border-gray-800 py-1 px-8 rounded bg-gray-100 text-black "
+                    >
+                      <option disabled selected hidden>
+                        Size
+                      </option>
+                      <option>Small</option>
+                      <option>Medium</option>
+                      <option>Large</option>
+                    </select>
+                  </span>
+                  <span className="text-m flex mt-4">Color</span>
+                  <div className="mt-2 flex gap-3">
+                    <div className="w-8 h-8 rounded-full bg-red-500 border-2 border-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-blue-600 border-2 border-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-green-500 border-2 border-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-yellow-400 border-2 border-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-green-500 border-2 border-gray-300"></div>
+                    <div className="w-8 h-8 rounded-full bg-yellow-400 border-2 border-gray-300"></div>
+                  </div>
+                  <span className="text-m mt-8 ">
+                    Quantity
+                    <select
+                      disabled
+                      className="border px-8 flex border-gray-800  justify-center py-1 px-8 rounded bg-gray-100 text-black "
+                    >
+                      <option disabled selected hidden>
+                        1
+                      </option>
+                      <option>2</option>
+                      <option>3</option>
+                      <option>4</option>
+                    </select>
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </div>

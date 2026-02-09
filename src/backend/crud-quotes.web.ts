@@ -233,11 +233,11 @@ export const updateQuote = webMethod(
         _updatedDate: new Date().toISOString(),
       };
 
-      console.log("🔍 Updating item with:", updatedItem);
+      console.log(" Updating item with:", updatedItem);
 
       const result = await items.update("Quotes", updatedItem);
 
-      console.log("🔍 Update result:", result);
+      console.log(" Update result:", result);
 
       return { success: true, item: result };
     } catch (error: any) {

@@ -133,7 +133,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
     (window as any)["priceHideCheckDone"] = true;
     const checkAndHidePrice = async () => {
       try {
-        console.log("Auto-checking hide status for productId:", productId);
+        console.log("checkinf is teh hide price and cart in the product is enabled :", productId);
 
         const response = await getProductStatus();
         console.log("Response for status:", response);
@@ -158,9 +158,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
           const applyHide = (selectors: any) => {
             selectors.forEach((sel: any) => {
               const elements = document.querySelectorAll(sel);
-              console.log(
-                `Selector: ${sel} → found ${elements.length} elements`,
-              );
               elements.forEach((el) => {
                 el.style.display = "none";
                 el.style.visibility = "hidden";
@@ -183,6 +180,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
     };
     checkAndHidePrice();
   }
+  
   if (!isProductAllowed || !formConfig || isLoadingStyle || !customFormStyle) {
     return null;
   }
@@ -310,7 +308,8 @@ const CustomElement: FC<Props> = ({ productId }) => {
                 : "text";
 
     return (
-      <div key={fieldName} style={{ padding: 12 }}>
+      <div key={fieldName} 
+      className="flex p-2 ">
         <label
           style={{
             color: customFormStyle?.FieldStyling?.labelColor,
@@ -327,7 +326,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
               borderColor: customFormStyle?.FieldStyling?.inputBorderColor,
               borderRadius: customFormStyle?.FieldStyling?.inputCornerRadius,
             }}
-            className="border p-4 w-1/2 h-[40px]"
+            className="border  p-4 w-1/2 h-[40px] "
           />
         ) : (
           <input
@@ -494,10 +493,10 @@ const CustomElement: FC<Props> = ({ productId }) => {
               ? customFormStyle?.FormButton?.hover?.icon
               : customFormStyle?.FormButton?.regular?.icon;
 
-            if (!iconConfig?.enabled) return null;
+          
 
             const Icon = ICON_MAP[iconConfig.selectedId];
-            console.log("selecetd Id is ", Icon);
+           
             return Icon ? (
               <Icon size={18} style={{ color: iconConfig.iconColor }} />
             ) : null;
@@ -528,7 +527,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
                 ? buttonStyling?.hover?.icon
                 : buttonStyling?.regular?.icon;
 
-              if (!iconConfig?.enabled) return null;
+              // if (!iconConfig?.enabled) return null;
               const Icon = ICON_MAP[iconConfig.selectedId];
               return Icon ? (
                 <Icon size={18} style={{ color: iconConfig.iconColor }} />
