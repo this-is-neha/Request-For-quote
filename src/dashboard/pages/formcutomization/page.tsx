@@ -3,6 +3,7 @@ import {
   saveButtonCustomization,
   saveFieldConfig,
   saveFormCustomization,
+  setPlace,
 } from "../../../backend/crud-quotes.web";
 import "../../../index.css";
 import { AArrowDown, Plus, BlendIcon, Star } from "lucide-react";
@@ -117,13 +118,12 @@ const RequestQuoteSettings: FC = () => {
   const [showOption, setShowOption] = useState(false);
   const [regular, setRegular] = useState(false);
   const [hover, setHover] = useState(false);
-  const [placement, setPlacement] = useState<"above" | "below" | "below-info">(
-    "above",
-  );
+
   const [enabelButton, setEnableButton] = useState(false);
   const [enableIcon, setEnableIcon] = useState(true);
   const [showFormFields, setShowFormFields] = useState(false);
   const [formStyling, setFormStyling] = useState(false);
+  const [placement, setPlacement] = useState("");
   const [formFields, setFormFields] = useState<FormFields>({
     isExpandedByDefault: false,
     isCollapsed: false,
@@ -228,6 +228,7 @@ const RequestQuoteSettings: FC = () => {
       return { ...prev, customQuestions: updatedQuestions };
     });
   };
+
   const options = [
     {
       id: "Plus",
@@ -273,6 +274,15 @@ const RequestQuoteSettings: FC = () => {
       console.log("Exception is ", exception);
     }
   };
+
+  const handelSite = async () => {
+    try {
+      const res = await setPlace(placement);
+      console.log("res is ", res);
+    } catch (exceptiopn) {
+      console.log("exception is ", exceptiopn);
+    }
+  };
   return (
     <div className="bg-gray-50 px-4">
       <div className="mx-10 ">
@@ -312,23 +322,27 @@ const RequestQuoteSettings: FC = () => {
               </button>
               {showOption && (
                 <div className="mt-4 space-y-2 pt-4">
-                  {[
-                    "Above Add to Cart",
-                    "Below Add To Cart",
-                    "Below Product Information ",
-                  ].map((opt) => (
-                    <button
-                      key={opt}
-                      onClick={() => setPlacement(opt as any)}
-                      className={`w-full rounded-md px-4 py-2 text-left text-sm ${
-                        placement === opt
-                          ? "bg-blue-500 text-blue-700 font-bold"
-                          : "text-black hover:bg-blue"
-                      }`}
-                    >
-                      {opt.replace("-", " ")}
-                    </button>
-                  ))}
+               <select
+        value={placement}
+        onChange={(e) => setPlacement(e.target.value)}
+        className="border p-2 rounded"
+      >
+    
+        <option value="product-page-detail-5">product-page-detail-5</option>
+        <option value="product-page-detail-6">product-page-detail-6</option>
+        <option value="product-page-detail-7">product-page-detail-7</option>
+         <option value="product-page-detail-8">product-page-detail-8</option>
+      </select>
+
+      <button
+        onClick={handelSite}
+
+
+       
+        className="bg-blue-500 text-white px-4 py-2 rounded"
+      >
+        Submit
+      </button>
                 </div>
               )}
             </div>

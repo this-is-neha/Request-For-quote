@@ -12,16 +12,6 @@ import {
 } from "../../backend/crud-quotes.web";
 import "@wix/design-system/styles.global.css";
 import {  Trash } from "lucide-react";
-import {
-  createHide,
-  createQuotes,
-  createButtonImplementationCollection,
-  createPluginSlotCollection,
-  createProductSelectionCollection,
-  createQuoteDesignFormConfigCollection,
-  createQuoteFormConfigCollection,
-} from "../../backend/crud-quotes.web";
-
 import "../../index.css";
 const CombinedDashboard: FC = () => {
   const [pluginEnabled, setPluginEnabled] = useState(true);
@@ -55,12 +45,13 @@ const CombinedDashboard: FC = () => {
   >({});
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [productPage, setProductPage] = useState(1);
-  createHide();
-  (createButtonImplementationCollection(), createQuotes());
-  (createPluginSlotCollection(),
-    createProductSelectionCollection(),
-    createQuoteDesignFormConfigCollection(),
-    createQuoteFormConfigCollection(),
+  // createHide();
+  // (createButtonImplementationCollection());
+  (
+    // createPluginSlotCollection(),
+    // createProductSelectionCollection(),
+    // createQuoteDesignFormConfigCollection(),
+    // createQuoteFormConfigCollection(),
     useEffect(() => {
       if (activeTab !== "products" || products.length > 0) return;
 

@@ -14,7 +14,7 @@
     }
   ],
   "installation": {
-    "autoAddToSite": true
+    "autoAddToSite": false
   }
 }
 

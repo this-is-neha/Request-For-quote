@@ -4,6 +4,8 @@ import reactToWebComponent from "react-to-webcomponent";
 import styles from "./plugin.module.css";
 import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
+import { plugins } from "@wix/site-plugins";
+import { onSitePluginInit } from "./site";
 import {
   submitQuote,
   loadFieldConfig,
@@ -68,6 +70,18 @@ const CustomElement: FC<Props> = ({ productId }) => {
     "Down Arrow": AArrowDown,
     "Blend Icon": BlendIcon,
   };
+  useEffect(() => {
+    const fetch = async () => {
+      try {
+        console.log("neha");
+        const res = await onSitePluginInit();
+        console.log("response form site  ", res);
+      } catch (exception) {
+        console.log("errr is ", exception);
+      }
+      fetch();
+    };
+  }, []);
 
   useEffect(() => {
     const fetchConfig = async () => {
@@ -99,8 +113,9 @@ const CustomElement: FC<Props> = ({ productId }) => {
       try {
         const response = await loadButtonCustomization();
         console.log("Buttin Custmization laoded", response);
+         console.log("button styling is ", response?.config);
         setButtonStyling(response?.config);
-        console.log("butonn response", buttonStyling);
+      
       } catch (err) {
         console.log("Exeption is", err);
       }
@@ -133,7 +148,10 @@ const CustomElement: FC<Props> = ({ productId }) => {
     (window as any)["priceHideCheckDone"] = true;
     const checkAndHidePrice = async () => {
       try {
-        console.log("checkinf is teh hide price and cart in the product is enabled :", productId);
+        console.log(
+          "checkinf is teh hide price and cart in the product is enabled :",
+          productId,
+        );
 
         const response = await getProductStatus();
         console.log("Response for status:", response);
@@ -170,7 +188,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
             console.log("Retry hide for Add to Cart ");
           }, 1500);
 
-          console.log("Hide commands for price + buttons sent");
+          console.log("Hide commands for price and  buttons sent");
         } else {
           console.log("No hide needed all visible");
         }
@@ -180,7 +198,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
     };
     checkAndHidePrice();
   }
-  
+
   if (!isProductAllowed || !formConfig || isLoadingStyle || !customFormStyle) {
     return null;
   }
@@ -308,8 +326,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
                 : "text";
 
     return (
-      <div key={fieldName} 
-      className="flex p-2 ">
+      <div key={fieldName} className="flex p-2 ">
         <label
           style={{
             color: customFormStyle?.FieldStyling?.labelColor,
@@ -493,10 +510,8 @@ const CustomElement: FC<Props> = ({ productId }) => {
               ? customFormStyle?.FormButton?.hover?.icon
               : customFormStyle?.FormButton?.regular?.icon;
 
-          
-
             const Icon = ICON_MAP[iconConfig.selectedId];
-           
+
             return Icon ? (
               <Icon size={18} style={{ color: iconConfig.iconColor }} />
             ) : null;

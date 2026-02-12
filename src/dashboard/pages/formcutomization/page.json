@@ -1,6 +1,12 @@
 {
   "$schema": "https://dev.wix.com/wix-cli/schemas/dashboard-page.json",
   "id": "3f99a2ad-ecb1-46d9-a512-53f271a37088",
-  "title": "Formcutomization"
+  "title": "Formcutomization",
+     "sidebar": {
+    "disabled": true,
+    "whenActive": {
+      "selectedPageId": "a495a831-9243-4d10-a4d1-afc9c5fd596c"
+    }
+  }
 }
 

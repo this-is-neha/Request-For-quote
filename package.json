@@ -34,6 +34,8 @@
 
     "@wix/site-crm": "^1.34.0",
 
+    "@wix/site-plugins": "^1.0.23",
+
     "@wix/stores": "^1.0.643",
 
     "@wix/web-methods": "^1.0.6",
