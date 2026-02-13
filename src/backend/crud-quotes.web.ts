@@ -2,9 +2,37 @@ import { items, permissions } from "@wix/data";
 import { webMethod, Permissions } from "@wix/web-methods";
 import { auth } from "@wix/essentials";
 import { products } from "@wix/stores";
-import { collections } from "@wix/data";
 import { productsV3 } from "@wix/stores";
 import { dashboard } from "@wix/dashboard";
+import "@wix/sdk";
+
+export const setPlace = webMethod(Permissions.Anyone, async (placement) => {
+  const pluginId = "0c388981-0e9a-47f3-8aff-a1267b4f7b67";
+  console.log("Placement received is", placement);
+
+  const pluginPlacement = {
+     appDefinitionId: "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
+      widgetId: "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
+    slotId: placement,
+  };
+
+ const elevatedAddSitePlugin = auth.elevate(dashboard.addSitePlugin);
+const res = await elevatedAddSitePlugin(pluginId, {
+  placement: pluginPlacement,
+})
+  .then(() => {
+    console.log("Plugin added successfully");
+  })
+  .catch((error) => {
+    console.error("Error adding plugin:", error);
+  });
+
+console.log("Response from site plugin:", res);
+
+
+  return { success: true, data: res };
+});
+
 
 interface FormFields {
   isExpandedByDefault: boolean;
@@ -153,7 +181,7 @@ interface FieldConfig {
   visible: boolean;
   width: "full" | "half";
 }
-const pluginId = "d7b34091-4e4a-4889-ac16-de665d90e21f";
+
 export const submitQuote = webMethod(
   Permissions.Anyone,
 
@@ -208,7 +236,10 @@ export const submitQuote = webMethod(
         _createdDate: new Date().toISOString(),
       };
 
-      const result = await elevatedInsert("@nehacodeyard9/request-for-quote/Quotes", newItem);
+      const result = await elevatedInsert(
+        "@nehacodeyard9/request-for-quote/Quotes",
+        newItem,
+      );
       console.log(
         "Quote saved with product:",
         productDetails?.name || "no product",
@@ -229,7 +260,8 @@ export const saveFormCustomization = webMethod(
   Permissions.Anyone,
   async (formData: Styling) => {
     try {
-      const COLLECTION = "@nehacodeyard9/request-for-quote/QuoteDesignFormFieldConfig";
+      const COLLECTION =
+        "@nehacodeyard9/request-for-quote/QuoteDesignFormFieldConfig";
       const ID = "global";
 
       const elevatedGet = auth.elevate(items.get);
@@ -268,7 +300,8 @@ export const saveFieldConfig = webMethod(
   Permissions.Anyone,
   async (formFields: FormFields) => {
     try {
-      const COLLECTION = "@nehacodeyard9/request-for-quote/QuoteFormFiledConfig";
+      const COLLECTION =
+        "@nehacodeyard9/request-for-quote/QuoteFormFiledConfig";
       const ID = "global";
 
       const elevatedUpdate = auth.elevate(items.update);
@@ -297,60 +330,6 @@ export const saveFieldConfig = webMethod(
     }
   },
 );
-export const setPlace = webMethod(
-  Permissions.Anyone, async (placement) => {
-  try {
-    const COLLECTION = "PluginSlotConfig";
-    const ID = "global";
-
-    console.log("placemt receeied is ", placement)
-    const pluginPlacement = {
-      appDefinitionId: "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
-      widgetId: "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
-      slotId: placement,
-    };
-
- 
-    try {
-      const elevatedUpdate = auth.elevate(items.update);
-      const elevatedInsert = auth.elevate(items.insert);
-
-      try {
-      
-        await elevatedUpdate(COLLECTION, {
-          _id: ID,
-          placement: pluginPlacement,
-        });
-        console.log("Placement updated in DB successfully");
-      } catch (err: any) {
-       
-        if (err.message?.includes("does not exist")) {
-          await elevatedInsert(COLLECTION, {
-            _id: ID,
-            placement: pluginPlacement,
-          });
-          console.log("Placement inserted in DB successfully");
-        } else {
-          throw err;
-        }
-      }
-    } catch (dbError: any) {
-      console.error("Error storing placement in DB:", dbError);
-      throw dbError;
-    }
-
-  
-    const res = await dashboard.addSitePlugin(pluginId, {
-      placement: pluginPlacement,
-    });
-    console.log("Response from site plugin:", res);
-
-    return { success: true, data: res };
-  } catch (exception: any) {
-    console.error("Error in setPlace:", exception);
-    return { success: false, error: exception.message };
-  }
-});
 export const saveButtonCustomization = webMethod(
   Permissions.Anyone,
   async (buttonData: ButtonStyling) => {
@@ -402,9 +381,10 @@ export const toggleProductSelection = webMethod(
       const elevatedQuery = auth.elevate(items.query);
       const elevatedInsert = auth.elevate(items.insert);
       const elevatedUpdate = auth.elevate(items.update);
-   
 
-      const result = await elevatedQuery("@nehacodeyard9/request-for-quote/ProductSelectionForQuote")
+      const result = await elevatedQuery(
+        "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+      )
         .eq("productId", id)
         .find();
 
@@ -418,14 +398,20 @@ export const toggleProductSelection = webMethod(
             enabled: true,
             productName: name,
           };
-          await elevatedUpdate("@nehacodeyard9/request-for-quote/ProductSelectionForQuote", updatedObj);
+          await elevatedUpdate(
+            "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+            updatedObj,
+          );
           console.log("Product updated to enabled:", id, updatedObj);
         } else {
-          await elevatedInsert("@nehacodeyard9/request-for-quote/ProductSelectionForQuote", {
-            productId: id,
-            productName: name,
-            enabled: true,
-          });
+          await elevatedInsert(
+            "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+            {
+              productId: id,
+              productName: name,
+              enabled: true,
+            },
+          );
           console.log("Product inserted and enabled:", id);
         }
       } else {
@@ -434,7 +420,10 @@ export const toggleProductSelection = webMethod(
             ...existing,
             enabled: false,
           };
-          await elevatedUpdate("@nehacodeyard9/request-for-quote/ProductSelectionForQuote", updatedObj);
+          await elevatedUpdate(
+            "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+            updatedObj,
+          );
           console.log("Product disabled:", id, updatedObj);
         } else {
           console.log("Product not found, nothing to disable:", id);
@@ -457,7 +446,9 @@ export const saveProducts = webMethod(
       const elevatedQuery = auth.elevate(items.query);
       const elevatedInsert = auth.elevate(items.insert);
       const elevatedUpdate = auth.elevate(items.update);
-      const result = await elevatedQuery("@nehacodeyard9/request-for-quote/HidePrice")
+      const result = await elevatedQuery(
+        "@nehacodeyard9/request-for-quote/HidePrice",
+      )
         .eq("productId", id)
         .find();
 
@@ -470,7 +461,10 @@ export const saveProducts = webMethod(
             enabled: true,
             productName: name,
           };
-          await elevatedUpdate("@nehacodeyard9/request-for-quote/HidePrice", updatedObj);
+          await elevatedUpdate(
+            "@nehacodeyard9/request-for-quote/HidePrice",
+            updatedObj,
+          );
           console.log("Product  Status updated to enabled:", id, updatedObj);
         } else {
           await elevatedInsert("@nehacodeyard9/request-for-quote/HidePrice", {
@@ -486,7 +480,10 @@ export const saveProducts = webMethod(
             ...existing,
             enabled: false,
           };
-          await elevatedUpdate("@nehacodeyard9/request-for-quote/HidePrice", updatedObj);
+          await elevatedUpdate(
+            "@nehacodeyard9/request-for-quote/HidePrice",
+            updatedObj,
+          );
           console.log("Hide Price disabled in the product:", id, updatedObj);
         } else {
           console.log("Product not found, nothing to disable:", id);
@@ -503,7 +500,9 @@ export const saveProducts = webMethod(
 export const getQuotes = webMethod(Permissions.Anyone, async () => {
   try {
     const elevatedQuery: any = auth.elevate(items.query);
-    const result = await elevatedQuery("@nehacodeyard9/request-for-quote/Quotes").find();
+    const result = await elevatedQuery(
+      "@nehacodeyard9/request-for-quote/Quotes",
+    ).find();
     if (!result) {
       console.log("failed");
     }
@@ -538,7 +537,10 @@ export const updateQuote = webMethod(
     try {
       console.log("updateQuote called with id:", id, "updates:", updates);
 
-      const currentItem = await items.get("@nehacodeyard9/request-for-quote/Quotes", id);
+      const currentItem = await items.get(
+        "@nehacodeyard9/request-for-quote/Quotes",
+        id,
+      );
 
       if (!currentItem) {
         console.error("Quote not found:", id);
@@ -577,7 +579,9 @@ export const loadProducts = webMethod(Permissions.Anyone, async () => {
 export const getProductSelections = webMethod(Permissions.Anyone, async () => {
   try {
     const elevatedQuery = auth.elevate(items.query);
-    const result = await elevatedQuery("@nehacodeyard9/request-for-quote/ProductSelectionForQuote").find();
+    const result = await elevatedQuery(
+      "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+    ).find();
 
     const map: Record<string, boolean> = {};
     result.items.forEach((item) => {
@@ -592,7 +596,9 @@ export const getProductSelections = webMethod(Permissions.Anyone, async () => {
 export const getProductStatus = webMethod(Permissions.Anyone, async () => {
   try {
     const elevatedQuery = auth.elevate(items.query);
-    const result = await elevatedQuery("@nehacodeyard9/request-for-quote/HidePrice").find();
+    const result = await elevatedQuery(
+      "@nehacodeyard9/request-for-quote/HidePrice",
+    ).find();
     console.log("Resposne of status is", result);
     const map: Record<string, boolean> = {};
     result.items.forEach((item) => {
@@ -613,7 +619,9 @@ export const isProductEnabled = webMethod(
       }
 
       const elevatedQuery = auth.elevate(items.query);
-      const result = await elevatedQuery("@nehacodeyard9/request-for-quote/ProductSelectionForQuote")
+      const result = await elevatedQuery(
+        "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+      )
         .eq("productId", productId)
         .find();
 
@@ -658,7 +666,10 @@ export const loadFieldConfig = webMethod(Permissions.Anyone, async () => {
     console.log("Loading field config");
 
     const elevatedGet = auth.elevate(items.get);
-    const result = await elevatedGet("@nehacodeyard9/request-for-quote/QuoteFormFiledConfig", "global");
+    const result = await elevatedGet(
+      "@nehacodeyard9/request-for-quote/QuoteFormFiledConfig",
+      "global",
+    );
 
     if (result?.config) {
       console.log("Loaded config from DB:", result.config);
@@ -675,7 +686,8 @@ export const getFormCustomization = webMethod(Permissions.Anyone, async () => {
   try {
     console.log(" Loading form customization");
 
-    const COLLECTION = "@nehacodeyard9/request-for-quote/QuoteDesignFormFieldConfig";
+    const COLLECTION =
+      "@nehacodeyard9/request-for-quote/QuoteDesignFormFieldConfig";
     const ID = "global";
 
     const elevatedGet = auth.elevate(items.get);
@@ -700,53 +712,3 @@ export const getFormCustomization = webMethod(Permissions.Anyone, async () => {
     return { success: false, error: error.message };
   }
 });
-
-
-
-export const createPluginSlotCollection = webMethod(
-  Permissions.Admin,
-  async () => {
-    try {
-      const elevatedCreateCollection = auth.elevate(
-        collections.createDataCollection,
-      );
-
-      const collection = await elevatedCreateCollection({
-        _id: "PluginSlotConfig",
-        displayName: "PluginSlotConfig",
-        fields: [
-          {
-            key: "selectedSlot",
-            type: collections.Type.OBJECT,
-            displayName: "Selected Slot",
-          },
-        ],
-        permissions: {
-          insert: collections.Role.ADMIN,
-          read: collections.Role.ANYONE,
-          update: collections.Role.ADMIN,
-          remove: collections.Role.ADMIN,
-        },
-      });
-
-      console.log(
-        "PluginSlotConfig collection created successfully",
-        collection,
-      );
-      return { success: true, collection };
-    } catch (error: any) {
-      if (
-        error.message?.includes("already exists") ||
-        error.code === "DATA_COLLECTION_ALREADY_EXISTS"
-      ) {
-        console.log(
-          "PluginSlotConfig collection already exists — skipping creation.",
-        );
-        return { success: true, alreadyExists: true };
-      }
-
-      console.error("Create PluginSlotConfig collection error:", error);
-      return { success: false, message: error.message };
-    }
-  },
-);

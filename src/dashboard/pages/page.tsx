@@ -45,13 +45,7 @@ const CombinedDashboard: FC = () => {
   >({});
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [productPage, setProductPage] = useState(1);
-  // createHide();
-  // (createButtonImplementationCollection());
   (
-    // createPluginSlotCollection(),
-    // createProductSelectionCollection(),
-    // createQuoteDesignFormConfigCollection(),
-    // createQuoteFormConfigCollection(),
     useEffect(() => {
       if (activeTab !== "products" || products.length > 0) return;
 
@@ -1055,6 +1049,9 @@ const CombinedDashboard: FC = () => {
             )}
           </div>
         </div>
+
+
+        
       </main>
 
 
@@ -1280,3 +1277,4 @@ const CombinedDashboard: FC = () => {
   );
 };
 export default CombinedDashboard;
+

@@ -1,10 +1,10 @@
 {
   "$schema": "https://dev.wix.com/wix-cli/schemas/site-plugin.json",
-  "id": "d7b34091-4e4a-4889-ac16-de665d90e21f",
-  "referenceComponentId": "08793d15-0678-49a6-b8ab-db42969fa381",
+  "id": "0c388981-0e9a-47f3-8aff-a1267b4f7b67",
+  "referenceComponentId": "5834b411-a9d8-4fe5-a22a-1916a9ff4dd9",
   "marketData": {
-    "name": "Quote app",
-    "logoUrl": "..\\..\\..\\..\\assets\\quote-app\\logo.svg"
+    "name": "QuoteNew",
+    "logoUrl": "..\\..\\..\\..\\assets\\quote-new\\logo.svg"
   },
   "placements": [
     {

@@ -4,8 +4,7 @@ import reactToWebComponent from "react-to-webcomponent";
 import styles from "./plugin.module.css";
 import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
-import { plugins } from "@wix/site-plugins";
-import { onSitePluginInit } from "./site";
+import { dashboard } from "@wix/dashboard";
 import {
   submitQuote,
   loadFieldConfig,
@@ -13,6 +12,7 @@ import {
   getFormCustomization,
   loadButtonCustomization,
   getProductStatus,
+  
 } from "../../../../backend/crud-quotes.web";
 
 interface UserDetailField {
@@ -65,24 +65,13 @@ const CustomElement: FC<Props> = ({ productId }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [buttonHovered, setButtonHovered] = useState(false);
   const [buttonStyling, setButtonStyling] = useState<any>(null);
+  
   const ICON_MAP: Record<string, LucideIcon> = {
     Plus,
     "Down Arrow": AArrowDown,
     "Blend Icon": BlendIcon,
   };
-  useEffect(() => {
-    const fetch = async () => {
-      try {
-        console.log("neha");
-        const res = await onSitePluginInit();
-        console.log("response form site  ", res);
-      } catch (exception) {
-        console.log("errr is ", exception);
-      }
-      fetch();
-    };
-  }, []);
-
+ 
   useEffect(() => {
     const fetchConfig = async () => {
       try {
@@ -541,8 +530,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
               const iconConfig = buttonHovered
                 ? buttonStyling?.hover?.icon
                 : buttonStyling?.regular?.icon;
-
-              // if (!iconConfig?.enabled) return null;
               const Icon = ICON_MAP[iconConfig.selectedId];
               return Icon ? (
                 <Icon size={18} style={{ color: iconConfig.iconColor }} />

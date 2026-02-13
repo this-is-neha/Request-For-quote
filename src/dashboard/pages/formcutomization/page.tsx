@@ -283,6 +283,38 @@ const RequestQuoteSettings: FC = () => {
       console.log("exception is ", exceptiopn);
     }
   };
+
+
+//   const handelSite = async () => {
+//     console.log("drd is ");  
+//   try {
+//     const pluginId = "d7b34091-4e4a-4889-ac16-de665d90e21f";
+//     console.log("Placement received is", placement);
+
+//     const pluginPlacement = {
+//       appDefinitionId: "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
+//       widgetId: pluginId,
+//       slotId: placement,
+//     };
+
+
+//     console.log("Plugin placement is ", pluginPlacement);
+//     const res = await dashboard
+//       .addSitePlugin(pluginId, { placement: pluginPlacement })
+//       .then(() => {
+//         console.log("Plugin added successfully");
+//       })
+//       .catch((error:any) => {
+//         console.error("Error adding plugin:", error);
+//       });
+
+//     console.log("res is ", res);
+
+//   } catch (exception) {
+//     console.log("exception is ", exception);
+//   }
+// };
+
   return (
     <div className="bg-gray-50 px-4">
       <div className="mx-10 ">
@@ -322,27 +354,31 @@ const RequestQuoteSettings: FC = () => {
               </button>
               {showOption && (
                 <div className="mt-4 space-y-2 pt-4">
-               <select
-        value={placement}
-        onChange={(e) => setPlacement(e.target.value)}
-        className="border p-2 rounded"
-      >
-    
-        <option value="product-page-detail-5">product-page-detail-5</option>
-        <option value="product-page-detail-6">product-page-detail-6</option>
-        <option value="product-page-detail-7">product-page-detail-7</option>
-         <option value="product-page-detail-8">product-page-detail-8</option>
-      </select>
+                  <select
+                    value={placement}
+                    onChange={(e) => setPlacement(e.target.value)}
+                    className="border p-2 rounded"
+                  >
+                    <option value="product-page-details-5">
+                      product-page-details-5
+                    </option>
+                    <option value="product-page-details-6">
+                      product-page-details-6
+                    </option>
+                    <option value="product-page-details-7">
+                      product-page-details-7
+                    </option>
+                    <option value="product-page-details-8">
+                      product-page-details-8
+                    </option>
+                  </select>
 
-      <button
-        onClick={handelSite}
-
-
-       
-        className="bg-blue-500 text-white px-4 py-2 rounded"
-      >
-        Submit
-      </button>
+                  <button
+                    onClick={handelSite}
+                    className="bg-blue-500 text-white px-4 py-2 rounded"
+                  >
+                    Submit
+                  </button>
                 </div>
               )}
             </div>
