@@ -3,6 +3,7 @@ import { webMethod, Permissions } from "@wix/web-methods";
 import { auth } from "@wix/essentials";
 import { products } from "@wix/stores";
 import "@wix/sdk";
+
 export const submitQuote = webMethod(
   Permissions.Anyone,
 
@@ -77,7 +78,6 @@ export const submitQuote = webMethod(
     }
   },
 );
-
 export const getQuotes = webMethod(Permissions.Anyone, async () => {
   try {
     const elevatedQuery: any = auth.elevate(items.query);

@@ -6,14 +6,25 @@ import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
 import { dashboard } from "@wix/dashboard";
 import {
-  submitQuote,
+
   loadFieldConfig,
-  isProductEnabled,
+
   getFormCustomization,
   loadButtonCustomization,
-  getProductStatus,
+
   
 } from "../../../../backend/crud-quotes.web";
+
+import {
+  submitQuote,
+
+} from "../../../../backend/quotes.web";
+
+import {
+     isProductEnabled ,
+    getProductStatus
+
+} from "../../../../backend/enable.web";
 
 interface UserDetailField {
   enabled?: boolean;
@@ -71,19 +82,34 @@ const CustomElement: FC<Props> = ({ productId }) => {
     "Down Arrow": AArrowDown,
     "Blend Icon": BlendIcon,
   };
- 
-  useEffect(() => {
-    const fetchConfig = async () => {
-      try {
-        const config = await loadFieldConfig();
-        console.log("Form config", config);
-        setFormConfig(config);
-      } catch (err) {
-        console.error("Failed to load form config", err);
-      }
-    };
-    fetchConfig();
-  }, []);
+
+ useEffect(() => {
+  const init = async () => {
+    try {
+      const [config, buttonCustom, formCustom] = await Promise.all([
+        loadFieldConfig(),
+        loadButtonCustomization(),
+        getFormCustomization(),
+      ]);
+
+      console.log("Form config", config);
+      setFormConfig(config);
+
+      console.log("Button customization", buttonCustom);
+      setButtonStyling(buttonCustom?.config);
+
+      console.log("Form customization", formCustom);
+      setCustomFormStyle(formCustom.data);
+
+    } catch (err) {
+      console.error("Initialization error", err);
+    } finally {
+      setIsLoadingStyle(false);
+    }
+  };
+
+  init();
+}, []);
 
   useEffect(() => {
     if (!productId) return;
@@ -97,35 +123,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
     };
     checkProduct();
   }, [productId]);
-  useEffect(() => {
-    const getButtonCustom = async () => {
-      try {
-        const response = await loadButtonCustomization();
-        console.log("Buttin Custmization laoded", response);
-         console.log("button styling is ", response?.config);
-        setButtonStyling(response?.config);
-      
-      } catch (err) {
-        console.log("Exeption is", err);
-      }
-    };
-    getButtonCustom();
-  }, []);
-
-  useEffect(() => {
-    const getFormCustom = async () => {
-      try {
-        const response = await getFormCustomization();
-        setCustomFormStyle(response.data);
-        console.log("response of form Custom is", response);
-      } catch (exception) {
-        console.log("exception is ", exception);
-      } finally {
-        setIsLoadingStyle(false);
-      }
-    };
-    getFormCustom();
-  }, []);
 
   useEffect(() => {
     if (formConfig?.isExpandedByDefault) {
@@ -187,7 +184,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
     };
     checkAndHidePrice();
   }
-
   if (!isProductAllowed || !formConfig || isLoadingStyle || !customFormStyle) {
     return null;
   }
@@ -195,7 +191,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
   const buttonHover = buttonStyling?.hover;
   const buttonRegualrStyle: React.CSSProperties = {};
   const buttonHoverStyle: React.CSSProperties = {};
-
   switch (buttonRegular?.buttonStyle) {
     case "filled":
       buttonRegualrStyle.backgroundColor = buttonRegular?.backgroundColor;
@@ -542,16 +537,22 @@ const CustomElement: FC<Props> = ({ productId }) => {
       {!formConfig.isExpandedByDefault &&
         isOpen &&
         ReactDOM.createPortal(
-          <div className={styles.modalOverlay} onClick={() => setIsOpen(false)}>
+          <div 
+          className="fixed inset-0
+           bg-black/40
+            flex items-center justify-center "
+          onClick={() => setIsOpen(false)}
+          >
             <div
-              className={styles.modalContent}
+              className="bg-white p-6 rounded-xl w-[90%] max-w-[520px] shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {FormContent}
             </div>
           </div>,
           document.body,
-        )}
+        )
+        }
     </>
   );
 };

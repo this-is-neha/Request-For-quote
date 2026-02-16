@@ -1,18 +1,15 @@
 import React, { type FC, useState, useEffect } from "react";
 import { dashboard } from "@wix/dashboard";
 import {
-
   loadProducts,
   getProductSelections,
   toggleProductSelection,
   saveProducts,
   getProductStatus,
 } from "../../backend/enable.web";
-import {  getQuotes,
-  deleteQuote,
-  updateQuote,} from "../../backend/quotes.web";
+import { getQuotes, deleteQuote, updateQuote } from "../../backend/quotes.web";
 import "@wix/design-system/styles.global.css";
-import {  Trash } from "lucide-react";
+import { Trash } from "lucide-react";
 import "../../index.css";
 const CombinedDashboard: FC = () => {
   const [pluginEnabled, setPluginEnabled] = useState(true);
@@ -46,39 +43,38 @@ const CombinedDashboard: FC = () => {
   >({});
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [productPage, setProductPage] = useState(1);
-  (
-    useEffect(() => {
-      if (activeTab !== "products" || products.length > 0) return;
+  useEffect(() => {
+    if (activeTab !== "products" || products.length > 0) return;
 
-      const loadProductData = async () => {
-        setLoadingProducts(true);
-        try {
-          const prods = await loadProducts();
-          console.log("proucts ARE", prods)
-          setProducts(Array.isArray(prods) ? prods : []);
+    const loadProductData = async () => {
+      setLoadingProducts(true);
+      try {
+        const prods = await loadProducts();
+        console.log("proucts ARE", prods);
+        setProducts(Array.isArray(prods) ? prods : []);
 
-          const selRes = await getProductSelections();
-          if (selRes?.success) {
-            setProductSelections(selRes.selections || {});
-          }
-
-          const stat = await getProductStatus();
-          if (stat?.success) {
-            setProductStatus(stat.selections || {});
-          }
-        } catch (err) {
-          console.error("Failed to load products:", err);
-          dashboard.showToast({
-            message: "Failed to load products",
-            type: "error",
-          });
-        } finally {
-          setLoadingProducts(false);
+        const selRes = await getProductSelections();
+        if (selRes?.success) {
+          setProductSelections(selRes.selections || {});
         }
-      };
 
-      loadProductData();
-    }, [activeTab, products.length]));
+        const stat = await getProductStatus();
+        if (stat?.success) {
+          setProductStatus(stat.selections || {});
+        }
+      } catch (err) {
+        console.error("Failed to load products:", err);
+        dashboard.showToast({
+          message: "Failed to load products",
+          type: "error",
+        });
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+
+    loadProductData();
+  }, [activeTab, products.length]);
 
   const handleBulkAction = async (enable: boolean) => {
     const updates: { [key: string]: boolean } = {};
@@ -894,9 +890,7 @@ const CombinedDashboard: FC = () => {
                                     }}
                                   />
                                 ) : (
-                                  <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xl ">
-                                    
-                                  </div>
+                                  <div className="w-12 h-12 bg-gray-100 rounded-md flex items-center justify-center text-gray-400 text-xl "></div>
                                 )}
 
                                 <span className="text-gray-900 font-medium truncate">
@@ -1050,191 +1044,213 @@ const CombinedDashboard: FC = () => {
             )}
           </div>
         </div>
-
-
-        
       </main>
 
-
-
-  {showDetailModal && selectedQuote && (
-  <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
-    <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[94vh] overflow-y-auto">
-      <div className="px-6 py-3.5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-        <h2 className="text-xl font-semibold text-gray-900">Quote Details</h2>
-        <button
-          onClick={() => setShowDetailModal(false)}
-          className="p-1.5 hover:bg-gray-200 rounded-full"
-        >
-          
-          <span className="text-xl leading-none">X</span>
-        </button>
-      </div>
-
-      <div className="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5 auto-rows-min">
-       
-        <div className="col-span-1 border border-gray-200 rounded-lg bg-white">
-          <div className="px-5 py-3 border-b border-gray-100 bg-blue-50/40">
-            <h3 className="text-base font-semibold text-gray-800">Customer Details</h3>
-          </div>
-          <div className="p-4 text-sm grid grid-cols-2 gap-x-6 gap-y-2.5">
-            <div>
-              <div className="text-gray-500">Name</div>
-              <div className="font-medium">{selectedQuote.name || "—"}</div>
-            </div>
-            <div>
-              <div className="text-gray-500">Email</div>
-              <div className="font-medium break-all">{selectedQuote.email || "—"}</div>
+      {showDetailModal && selectedQuote && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-6xl max-h-[94vh] overflow-y-auto">
+            <div className="px-6 py-3.5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
+              <h2 className="text-xl font-semibold text-gray-900">
+                Quote Details
+              </h2>
+              <button
+                onClick={() => setShowDetailModal(false)}
+                className="p-1.5 hover:bg-gray-200 rounded-full"
+              >
+                <span className="text-xl leading-none">X</span>
+              </button>
             </div>
 
-            <div className="col-span-2 border-t border-gray-100 pt-2.5 mt-1">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-2.5">
-                <div>
-                  <div className="text-gray-500">Phone</div>
-                  <div className="font-medium">{selectedQuote.phone || "—"}</div>
+            <div className="p-5 grid grid-cols-1 lg:grid-cols-2 gap-5 auto-rows-min">
+              <div className="col-span-1 border border-gray-200 rounded-lg bg-white">
+                <div className="px-5 py-3 border-b border-gray-100 bg-blue-50/40">
+                  <h3 className="text-base font-semibold text-gray-800">
+                    Customer Details
+                  </h3>
                 </div>
-                <div>
-                  <div className="text-gray-500">Country</div>
-                  <div className="font-medium">{selectedQuote.country || "—"}</div>
-                </div>
-                {selectedQuote.company && (
-                  <div className="col-span-2">
-                    <div className="text-gray-500">Company</div>
-                    <div className="font-medium">{selectedQuote.company}</div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
-      
-        <div className="border border-gray-200 rounded-lg bg-white flex flex-col h-[100px] ">
-          <div className="px-5 py-2.5  border-gray-100 bg-indigo-500 ">
-            <h3 className="text-sm font-semibold text-gray-800">Message</h3>
-          </div>
-          <div
-            className="p-3.5 text-sm text-gray-700 flex-1 bg-white/50"
-            style={{ maxHeight: "160px" }}
-          >
-            {selectedQuote.message || "—"}
-          </div>
-        </div>
-
-
-        <div className="border border-gray-200 rounded-lg bg-white">
-          <div className="px-5 py-3 border-b border-gray-100 bg-amber-50/40">
-            <h3 className="text-base font-semibold text-gray-800">Product Details</h3>
-          </div>
-          <div className="p-4">
-            <div className="flex items-start gap-4">
-              {selectedQuote.productDetails?.image && (
-                <img
-                  src={selectedQuote.productDetails.image}
-                  alt=""
-                  className="w-20 h-20  rounded border bg-white p-1 border-gray-200"
-                />
-              )}
-              <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-2.5 text-sm">
-                <div>
-                  <div className="text-gray-500">Product</div>
-                  <div className="font-medium">{selectedQuote.productDetails?.name || "—"}</div>
-                </div>
-                <div>
-                  <div className="text-gray-500">Price</div>
-                  <div className="font-medium">{selectedQuote.productDetails?.formattedPrice || "—"}</div>
-                </div>
-                <div>
-                  <div className="text-gray-500">Quantity</div>
-                  <div className="font-medium">{selectedQuote.quantity || "—"}</div>
-                </div>
-                {selectedQuote.color && (
+                <div className="p-4 text-sm grid grid-cols-2 gap-x-6 gap-y-2.5">
                   <div>
-                    <div className="text-gray-500">Color</div>
-                    <div className="mt-1.5">
-                      <div
-                        className="w-6 h-6 rounded-full border border-gray-300"
-                        style={{ backgroundColor: selectedQuote.color }}
-                      />
+                    <div className="text-gray-500">Name</div>
+                    <div className="font-medium">
+                      {selectedQuote.name || "—"}
                     </div>
                   </div>
-                )}
+                  <div>
+                    <div className="text-gray-500">Email</div>
+                    <div className="font-medium break-all">
+                      {selectedQuote.email || "—"}
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 border-t border-gray-100 pt-2.5 mt-1">
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+                      <div>
+                        <div className="text-gray-500">Phone</div>
+                        <div className="font-medium">
+                          {selectedQuote.phone || "—"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-500">Country</div>
+                        <div className="font-medium">
+                          {selectedQuote.country || "—"}
+                        </div>
+                      </div>
+                      {selectedQuote.company && (
+                        <div className="col-span-2">
+                          <div className="text-gray-500">Company</div>
+                          <div className="font-medium">
+                            {selectedQuote.company}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border border-gray-200 rounded-lg bg-white flex flex-col h-[100px] ">
+                <div className="px-5 py-2.5  border-gray-100 bg-indigo-500 ">
+                  <h3 className="text-sm font-semibold text-gray-800">
+                    Message
+                  </h3>
+                </div>
+                <div
+                  className="p-3.5 text-sm text-gray-700 flex-1 bg-white/50"
+                  style={{ maxHeight: "160px" }}
+                >
+                  {selectedQuote.message || "—"}
+                </div>
+              </div>
+
+              <div className="border border-gray-200 rounded-lg bg-white">
+                <div className="px-5 py-3 border-b border-gray-100 bg-amber-50/40">
+                  <h3 className="text-base font-semibold text-gray-800">
+                    Product Details
+                  </h3>
+                </div>
+                <div className="p-4">
+                  <div className="flex items-start gap-4">
+                    {selectedQuote.productDetails?.image && (
+                      <img
+                        src={selectedQuote.productDetails.image}
+                        alt=""
+                        className="w-20 h-20  rounded border bg-white p-1 border-gray-200"
+                      />
+                    )}
+                    <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-x-5 gap-y-2.5 text-sm">
+                      <div>
+                        <div className="text-gray-500">Product</div>
+                        <div className="font-medium">
+                          {selectedQuote.productDetails?.name || "—"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-500">Price</div>
+                        <div className="font-medium">
+                          {selectedQuote.productDetails?.formattedPrice || "—"}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-gray-500">Quantity</div>
+                        <div className="font-medium">
+                          {selectedQuote.quantity || "—"}
+                        </div>
+                      </div>
+                      {selectedQuote.color && (
+                        <div>
+                          <div className="text-gray-500">Color</div>
+                          <div className="mt-1.5">
+                            <div
+                              className="w-6 h-6 rounded-full border border-gray-300"
+                              style={{ backgroundColor: selectedQuote.color }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-5">
+                <div className="border border-gray-200 rounded-lg bg-white">
+                  <div className="px-5 py-3 border-b border-gray-100 bg-green-50/30">
+                    <h3 className="text-base font-semibold text-gray-800">
+                      Status
+                    </h3>
+                  </div>
+                  <div className="p-3.5">
+                    <select
+                      value={selectedQuote.status || "Pending"}
+                      onChange={(e) => {
+                        const newStatus = e.target.value;
+                        if (selectedQuote.status === "Completed") return;
+                        toggleStatus(selectedQuote._id, newStatus);
+                        setSelectedQuote({
+                          ...selectedQuote,
+                          status: newStatus,
+                        });
+                      }}
+                      disabled={
+                        selectedQuote.status === "Completed" ||
+                        updatingIds.has(selectedQuote._id)
+                      }
+                      className="w-full px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-md text-sm font-medium "
+                    >
+                      <option value="Pending">Pending</option>
+                      <option value="On Hold">On Hold</option>
+                      <option value="On Progress">On Progress</option>
+                      <option value="Completed">Completed</option>
+                    </select>
+                  </div>
+                </div>
+                <div className="border border-gray-200 rounded-lg bg-white flex flex-col">
+                  <div className="px-5 py-3 border-b border-gray-100 bg-purple-50">
+                    <h3 className="text-base font-semibold text-gray-800">
+                      Remark
+                    </h3>
+                  </div>
+
+                  {selectedQuote.remark ? (
+                    <div className="p-4 border-gray-100 relative text-sm text-gray-800 ">
+                      {selectedQuote.remark}
+                      <button
+                        onClick={handleDeleteRemark}
+                        className=" text-red-500 hover:text-red-700"
+                      >
+                        <Trash size={15} className=" mx-10" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-4 text-center text-sm text-gray-500 ">
+                      Add remark
+                    </div>
+                  )}
+                  <div className="p-4 pt-3">
+                    <textarea
+                      value={remark}
+                      onChange={(e) => setRemark(e.target.value)}
+                      placeholder="Add remark..."
+                      className="w-full px-3 py-2.5 text-sm border border-gray-300 "
+                      rows={2}
+                    />
+                    <div className="mt-3 flex justify-end">
+                      <button
+                        onClick={handleSaveRemark}
+                        disabled={!remark.trim() || isSavingRemark}
+                        className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium"
+                      >
+                        {isSavingRemark ? "Saving…" : "Save"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-
-        <div className="space-y-5">
-          <div className="border border-gray-200 rounded-lg bg-white">
-            <div className="px-5 py-3 border-b border-gray-100 bg-green-50/30">
-              <h3 className="text-base font-semibold text-gray-800">Status</h3>
-            </div>
-            <div className="p-3.5">
-              <select
-                value={selectedQuote.status || "Pending"}
-                onChange={(e) => {
-                  const newStatus = e.target.value;
-                  if (selectedQuote.status === "Completed") return;
-                  toggleStatus(selectedQuote._id, newStatus);
-                  setSelectedQuote({ ...selectedQuote, status: newStatus });
-                }}
-                disabled={
-                  selectedQuote.status === "Completed" ||
-                  updatingIds.has(selectedQuote._id)
-                }
-                className="w-full px-4 py-2.5 bg-emerald-50 border border-emerald-200 rounded-md text-sm font-medium ">
-                <option value="Pending">Pending</option>
-                <option value="On Hold">On Hold</option>
-                <option value="On Progress">On Progress</option>
-                <option value="Completed">Completed</option>
-              </select>
-            </div>
-          </div>
-          <div className="border border-gray-200 rounded-lg bg-white flex flex-col">
-            <div className="px-5 py-3 border-b border-gray-100 bg-purple-50">
-              <h3 className="text-base font-semibold text-gray-800">Remark</h3>
-            </div>
-
-            {selectedQuote.remark ? (
-              <div className="p-4 border-gray-100 relative text-sm text-gray-800 ">
-                {selectedQuote.remark}
-                <button
-                  onClick={handleDeleteRemark}
-                  className=" text-red-500 hover:text-red-700"
-                >
-                  <Trash size={15}
-                  className=" mx-10"/>
-                </button>
-              </div>
-            ) : (
-              <div className="p-4 text-center text-sm text-gray-500 ">
-                Add remark
-              </div>
-            )}
-            <div className="p-4 pt-3">
-              <textarea
-                value={remark}
-                onChange={(e) => setRemark(e.target.value)}
-                placeholder="Add remark..."
-                className="w-full px-3 py-2.5 text-sm border border-gray-300 "
-                rows={2}
-              />
-              <div className="mt-3 flex justify-end">
-                <button
-                  onClick={handleSaveRemark}
-                  disabled={!remark.trim() || isSavingRemark}
-                  className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-medium"
-                >
-                  {isSavingRemark ? "Saving…" : "Save"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-)}
+      )}
       {showConfirm && (
         <div className="fixed inset-0 bg-black/10 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8">
@@ -1242,7 +1258,7 @@ const CombinedDashboard: FC = () => {
               Delete Quote
             </h3>
             <p className="text-slate-600 ">
-              Are you sure you want to delete this quote? 
+              Are you sure you want to delete this quote?
             </p>
             <div className="flex justify-end gap-3">
               <button
@@ -1278,4 +1294,3 @@ const CombinedDashboard: FC = () => {
   );
 };
 export default CombinedDashboard;
-

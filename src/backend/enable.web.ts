@@ -1,12 +1,7 @@
-
-import { items, permissions } from "@wix/data";
+import { items } from "@wix/data";
 import { webMethod, Permissions } from "@wix/web-methods";
 import { auth } from "@wix/essentials";
-import { products } from "@wix/stores";
 import { productsV3 } from "@wix/stores";
-import { dashboard } from "@wix/dashboard";
-import "@wix/sdk";
-
 
 export const loadProducts = webMethod(Permissions.Anyone, async () => {
   try {
