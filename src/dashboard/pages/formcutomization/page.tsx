@@ -113,12 +113,10 @@ const RequestQuoteSettings: FC = () => {
       };
     };
   }
-
   const [useDefaultStyle, setUseDefaultStyle] = useState(true);
   const [showOption, setShowOption] = useState(false);
   const [regular, setRegular] = useState(false);
   const [hover, setHover] = useState(false);
-
   const [enabelButton, setEnableButton] = useState(false);
   const [enableIcon, setEnableIcon] = useState(true);
   const [showFormFields, setShowFormFields] = useState(false);
@@ -186,18 +184,15 @@ const RequestQuoteSettings: FC = () => {
       },
     },
   });
-
   const [buttonStyling, setButtonStyling] = useState<ButtonStyling>({
     regular: {
       buttonStyle: "filled",
       backgroundColor: "#2b6cb0",
       cornerRadius: 6,
       textColor: "#ffffff",
-
       borderColor: "#2c5282",
       icon: {
         enabled: true,
-
         selectedId: null,
         iconColor: "#ffffff",
       },
@@ -210,13 +205,11 @@ const RequestQuoteSettings: FC = () => {
       borderColor: "#2c5282",
       icon: {
         enabled: true,
-
         selectedId: null,
         iconColor: "#ffffff",
       },
     },
   });
-
   const [bgColor, setBgColor] = useState("#000000");
   const updateQuestion = (
     index: number,
@@ -228,7 +221,6 @@ const RequestQuoteSettings: FC = () => {
       return { ...prev, customQuestions: updatedQuestions };
     });
   };
-
   const options = [
     {
       id: "Plus",
@@ -283,37 +275,6 @@ const RequestQuoteSettings: FC = () => {
       console.log("exception is ", exceptiopn);
     }
   };
-
-
-//   const handelSite = async () => {
-//     console.log("drd is ");  
-//   try {
-//     const pluginId = "d7b34091-4e4a-4889-ac16-de665d90e21f";
-//     console.log("Placement received is", placement);
-
-//     const pluginPlacement = {
-//       appDefinitionId: "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
-//       widgetId: pluginId,
-//       slotId: placement,
-//     };
-
-
-//     console.log("Plugin placement is ", pluginPlacement);
-//     const res = await dashboard
-//       .addSitePlugin(pluginId, { placement: pluginPlacement })
-//       .then(() => {
-//         console.log("Plugin added successfully");
-//       })
-//       .catch((error:any) => {
-//         console.error("Error adding plugin:", error);
-//       });
-
-//     console.log("res is ", res);
-
-//   } catch (exception) {
-//     console.log("exception is ", exception);
-//   }
-// };
 
   return (
     <div className="bg-gray-50 px-4">
@@ -2326,6 +2287,289 @@ const RequestQuoteSettings: FC = () => {
                       <option>4</option>
                     </select>
                   </span>
+
+<div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
+  {formFields.showHeading && (
+    <h3 
+      className="font-semibold mb-4"
+      style={{
+        color: styling.FormStyling.titleColor,
+        fontSize: `${styling.FormStyling.titleFontSize}px`
+        
+      }}
+    >
+      {formFields.headingText}
+    </h3>
+  )}
+  <div className="space-y-4">
+  
+    <div>
+      <label 
+        className="mb-1"
+        style={{
+          color: styling.FieldStyling.labelColor,
+          fontSize: `${styling.FieldStyling.labelFontSize}px`
+        }}
+      >
+        Name *
+      </label>
+      <input
+        type="text"
+        disabled
+        className="w-full px-3 py-2 bg-gray-50"
+        style={{
+          borderColor: styling.FieldStyling.inputBorderColor,
+          borderWidth: '1px',
+          borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+        }}
+        placeholder="Enter your name"
+      />
+    </div>
+
+    
+    <div>
+      <label 
+        className=" mb-1"
+        style={{
+          color: styling.FieldStyling.labelColor,
+          fontSize: `${styling.FieldStyling.labelFontSize}px`
+        }}
+      >
+        Email *
+      </label>
+      <input
+        type="email"
+        disabled
+        className="w-full px-3 py-2 bg-gray-50"
+        style={{
+          borderColor: styling.FieldStyling.inputBorderColor,
+          borderWidth: '1px',
+          borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+        }}
+        placeholder="Enter your email"
+      />
+    </div>
+
+    
+    {formFields.userDetails.phone?.enabled && (
+      <div>
+        <label 
+          className=" mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          Phone {formFields.userDetails.phone?.required && '*'}
+        </label>
+        <input
+          type="tel"
+          disabled
+          className="w-full px-3 py-2 bg-gray-50"
+          style={{
+            borderColor: styling.FieldStyling.inputBorderColor,
+            borderWidth: '1px',
+            borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+          }}
+          placeholder="Enter your phone"
+        />
+      </div>
+    )}
+
+    {formFields.userDetails.country?.enabled && (
+      <div>
+        <label 
+          className="mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          Country {formFields.userDetails.country?.required && '*'}
+        </label>
+        <input
+          type="text"
+          disabled
+          className="w-full px-3 py-2 bg-gray-50"
+          style={{
+            borderColor: styling.FieldStyling.inputBorderColor,
+
+            borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+          }}
+          placeholder="Enter your country"
+        />
+      </div>
+    )}
+
+   
+    {formFields.userDetails.company?.enabled && (
+      <div>
+        <label 
+          className=" mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          Company {formFields.userDetails.company?.required && '*'}
+        </label>
+        <input
+          type="text"
+          disabled
+          className="w-full px-3 py-2 bg-gray-50"
+          style={{
+            borderColor: styling.FieldStyling.inputBorderColor,
+          
+            borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+          }}
+          placeholder="Enter your company"
+        />
+      </div>
+    )}
+
+ 
+    {formFields.userDetails.quantity?.enabled && (
+      <div>
+        <label 
+          className=" mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          Quantity {formFields.userDetails.quantity?.required && '*'}
+        </label>
+        <input
+          type="number"
+          disabled
+          className="w-full px-3 py-2 bg-gray-50"
+          style={{
+            borderColor: styling.FieldStyling.inputBorderColor,
+            
+            borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+          }}
+          placeholder="Enter quantity"
+        />
+      </div>
+    )}
+
+    
+    {formFields.userDetails.message?.enabled && (
+      <div>
+        <label 
+          className=" mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          Message {formFields.userDetails.message?.required && '*'}
+        </label>
+        <textarea
+          disabled
+          rows={4}
+          className="w-full px-3 py-2 bg-gray-50"
+          style={{
+            borderColor: styling.FieldStyling.inputBorderColor,
+            borderWidth: '1px',
+            borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+          }}
+          placeholder="Enter your message"
+        />
+      </div>
+    )}
+
+  
+    {formFields.customQuestions.map((question) => (
+      <div key={question.id}>
+        <label 
+          className=" mb-1"
+          style={{
+            color: styling.FieldStyling.labelColor,
+            fontSize: `${styling.FieldStyling.labelFontSize}px`
+          }}
+        >
+          {question.label} {question.required && '*'}
+        </label>
+        
+        {question.answerType === 'textarea' ? (
+          <textarea
+            disabled
+            rows={4}
+            className="w-full px-3 py-2 bg-gray-50"
+            style={{
+              borderColor: styling.FieldStyling.inputBorderColor,
+              borderWidth: '1px',
+              borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+            }}
+          />
+        ) : question.answerType === 'checkboxes' ? (
+          <div className="space-y-2">
+            {question.options?.map((opt) => (
+              <label key={opt.id} className="flex items-center gap-2">
+                <input type="checkbox" disabled className="h-4 w-4" />
+                <span className="text-sm">{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        ) : question.answerType === 'radio' ? (
+          <div className="space-y-2">
+            {question.options?.map((opt) => (
+              <label key={opt.id} className="flex items-center gap-2">
+                <input type="radio" disabled name={question.id} className="h-4 w-4" />
+                <span className="text-sm">{opt.label}</span>
+              </label>
+            ))}
+          </div>
+        ) : (
+          <input
+            type={question.answerType}
+            disabled
+            className="w-full px-3 py-2 bg-gray-50"
+            style={{
+              borderColor: styling.FieldStyling.inputBorderColor,
+           
+              borderRadius: `${styling.FieldStyling.inputCornerRadius}px`
+            }}
+          />
+        )}
+      </div>
+    ))}
+
+    <button
+      disabled
+      className="mt-4 px-6 py-3 font-medium "
+      style={{
+        backgroundColor: styling.FormButton.regular.backgroundColor,
+        color: styling.FormButton.regular.textColor,
+        borderRadius: `${styling.FormButton.regular.cornerRadius}px`,
+        borderColor: styling.FormButton.regular.borderColor,
+ 
+      }}
+    >
+      {formFields.submitButton.text}
+    </button>
+  </div>
+</div>
+
+<div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
+
+{
+  styling.FormStyling && (
+    <div className="bg-gray-100 p-4 rounded-lg" 
+    style={{
+    backgroundColor: styling.FormStyling.backgroundColor,
+    borderRadius: `${styling.FormStyling.cornerRadius}px`,
+    borderColor: styling.FormStyling.borderColor,
+    borderWidth: '1px'
+    }}>
+    
+    </div>
+  )
+}
+
+</div>
+
                 </div>
               </div>
             </div>
@@ -2334,5 +2578,5 @@ const RequestQuoteSettings: FC = () => {
       </div>
     </div>
   );
-};
+};  
 export default RequestQuoteSettings;
