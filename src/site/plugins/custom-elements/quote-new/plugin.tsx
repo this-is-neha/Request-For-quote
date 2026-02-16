@@ -6,24 +6,16 @@ import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
 import { dashboard } from "@wix/dashboard";
 import {
-
   loadFieldConfig,
-
   getFormCustomization,
   loadButtonCustomization,
-
-  
 } from "../../../../backend/crud-quotes.web";
 
-import {
-  submitQuote,
-
-} from "../../../../backend/quotes.web";
+import { submitQuote } from "../../../../backend/quotes.web";
 
 import {
-     isProductEnabled ,
-    getProductStatus
-
+  isProductEnabled,
+  getProductStatus,
 } from "../../../../backend/enable.web";
 
 interface UserDetailField {
@@ -76,40 +68,39 @@ const CustomElement: FC<Props> = ({ productId }) => {
   const [isHovered, setIsHovered] = useState(false);
   const [buttonHovered, setButtonHovered] = useState(false);
   const [buttonStyling, setButtonStyling] = useState<any>(null);
-  
+
   const ICON_MAP: Record<string, LucideIcon> = {
     Plus,
     "Down Arrow": AArrowDown,
     "Blend Icon": BlendIcon,
   };
 
- useEffect(() => {
-  const init = async () => {
-    try {
-      const [config, buttonCustom, formCustom] = await Promise.all([
-        loadFieldConfig(),
-        loadButtonCustomization(),
-        getFormCustomization(),
-      ]);
+  useEffect(() => {
+    const init = async () => {
+      try {
+        const [config, buttonCustom, formCustom] = await Promise.all([
+          loadFieldConfig(),
+          loadButtonCustomization(),
+          getFormCustomization(),
+        ]);
 
-      console.log("Form config", config);
-      setFormConfig(config);
+        console.log("Form config", config);
+        setFormConfig(config);
 
-      console.log("Button customization", buttonCustom);
-      setButtonStyling(buttonCustom?.config);
+        console.log("Button customization", buttonCustom);
+        setButtonStyling(buttonCustom?.config);
 
-      console.log("Form customization", formCustom);
-      setCustomFormStyle(formCustom.data);
+        console.log("Form customization", formCustom);
+        setCustomFormStyle(formCustom.data);
+      } catch (err) {
+        console.error("Initialization error", err);
+      } finally {
+        setIsLoadingStyle(false);
+      }
+    };
 
-    } catch (err) {
-      console.error("Initialization error", err);
-    } finally {
-      setIsLoadingStyle(false);
-    }
-  };
-
-  init();
-}, []);
+    init();
+  }, []);
 
   useEffect(() => {
     if (!productId) return;
@@ -310,15 +301,18 @@ const CustomElement: FC<Props> = ({ productId }) => {
                 : "text";
 
     return (
-      <div key={fieldName} className="flex p-2 ">
-        <label
-          style={{
-            color: customFormStyle?.FieldStyling?.labelColor,
-            fontSize: customFormStyle?.FieldStyling?.labelFontSize,
-          }}
-        >
-          {fieldName} {rules.required && "*"}
-        </label>
+      <div key={fieldName} className="flex flex-col p-2 ">
+    <label
+  style={{
+    color: customFormStyle?.FieldStyling?.labelColor,
+    fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+  }}
+  className="mb-1"
+>
+  {fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}
+</label>
+
+
         {type === "textarea" ? (
           <textarea
             value={formData[fieldName] || ""}
@@ -360,7 +354,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
       q.answerType === "tel"
     ) {
       return (
-        <div key={q.id} className="flex  items-center gap-x-6">
+        <div key={q.id} className="flex flex-col ">
           <label
             style={{
               color: customFormStyle?.FieldStyling?.labelColor,
@@ -369,6 +363,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
           >
             {q.label} {q.required && "*"}
           </label>
+          <br />
           <input
             type={q.answerType}
             value={value || ""}
@@ -451,62 +446,66 @@ const CustomElement: FC<Props> = ({ productId }) => {
   const FormContent = (
     <form
       onSubmit={handleSubmit}
-      className="p-6 border"
+      className="mt-8 p-6 border "
       style={{
         backgroundColor: customFormStyle?.FormStyling?.backgroundColor,
-        borderColor: customFormStyle?.FormStyling?.borderColor,
-        borderRadius: customFormStyle?.FormStyling?.cornerRadius,
+        borderColor: customFormStyle?.FormStyling?.borderColor || "#d1d5db",
+        borderRadius: `${customFormStyle?.FormStyling?.cornerRadius}px`,
       }}
     >
       {formConfig.showHeading && (
         <h2
+          className="font-semibold mb-4"
           style={{
             color: customFormStyle?.FormStyling?.titleColor,
-            fontSize: customFormStyle?.FormStyling?.titleFontSize,
+            fontSize: `${customFormStyle?.FormStyling?.titleFontSize}px`,
           }}
         >
           {formConfig.headingText}
         </h2>
       )}
 
-      {Object.entries(formConfig.userDetails).map(([f, r]) =>
-        renderField(f, r),
-      )}
+      <div className="space-y-4 ">
+        {Object.entries(formConfig.userDetails).map(([f, r]) =>
+          renderField(f, r),
+        )}
 
-      {formConfig.customQuestions.map(renderCustomQuestion)}
+        {formConfig.customQuestions.map(renderCustomQuestion)}
 
-      {errors.submit && <div className={styles.errorText}>{errors.submit}</div>}
+        {errors.submit && (
+          <div className="text-red-500 text-sm mt-2">{errors.submit}</div>
+        )}
 
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        style={{
-          ...buttonStyles,
-          ...hoverStyles,
-        }}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className="inline-flex text-xl p-2   "
-      >
-        {customFormStyle.FormButton?.regular?.icon?.enabled &&
-          (() => {
-            const iconConfig = isHovered
-              ? customFormStyle?.FormButton?.hover?.icon
-              : customFormStyle?.FormButton?.regular?.icon;
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          className="mt-4 px-6 py-3 font-medium text-[14px] inline-flex items-center justify-center gap-2 transition-colors"
+          style={{
+            ...buttonStyles,
+            ...(isHovered ? hoverStyles : {}),
+          }}
+        >
+          {customFormStyle.FormButton?.regular?.icon?.enabled &&
+            (() => {
+              const iconConfig = isHovered
+                ? customFormStyle?.FormButton?.hover?.icon
+                : customFormStyle?.FormButton?.regular?.icon;
 
-            const Icon = ICON_MAP[iconConfig.selectedId];
+              const Icon = ICON_MAP[iconConfig.selectedId];
 
-            return Icon ? (
-              <Icon size={18} style={{ color: iconConfig.iconColor }} />
-            ) : null;
-          })()}
-        {isSubmitting
-          ? "Submitting..."
-          : customFormStyle?.FormButton?.buttonText || "Submit"}
-      </button>
+              return Icon ? (
+                <Icon size={18} style={{ color: iconConfig.iconColor }} />
+              ) : null;
+            })()}
+          {isSubmitting
+            ? "Submitting..."
+            : customFormStyle?.FormButton?.buttonText || "Submit"}
+        </button>
+      </div>
     </form>
   );
-
   return (
     <>
       {!formConfig.isExpandedByDefault && (
@@ -525,6 +524,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
               const iconConfig = buttonHovered
                 ? buttonStyling?.hover?.icon
                 : buttonStyling?.regular?.icon;
+
               const Icon = ICON_MAP[iconConfig.selectedId];
               return Icon ? (
                 <Icon size={18} style={{ color: iconConfig.iconColor }} />
@@ -537,22 +537,21 @@ const CustomElement: FC<Props> = ({ productId }) => {
       {!formConfig.isExpandedByDefault &&
         isOpen &&
         ReactDOM.createPortal(
-          <div 
-          className="fixed inset-0
+          <div
+            className="fixed inset-0
            bg-black/40
             flex items-center justify-center "
-          onClick={() => setIsOpen(false)}
+            onClick={() => setIsOpen(false)}
           >
             <div
-              className="bg-white p-6 rounded-xl w-[90%] max-w-[520px] shadow-xl"
+              className="p-6 rounded-xl w-[90%] max-w-[520px] shadow-xl"
               onClick={(e) => e.stopPropagation()}
             >
               {FormContent}
             </div>
           </div>,
           document.body,
-        )
-        }
+        )}
     </>
   );
 };

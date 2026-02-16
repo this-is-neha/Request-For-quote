@@ -2287,7 +2287,7 @@ const RequestQuoteSettings: FC = () => {
                       <option>4</option>
                     </select>
                   </span>
-                  <div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
+                  <div className="mt-8 border border-gray-300 rounded-lg p-6 ">
                     {formFields.showHeading && (
                       <h3
                         className="font-semibold mb-4"
@@ -2313,7 +2313,7 @@ const RequestQuoteSettings: FC = () => {
                         <input
                           type="text"
                           disabled
-                          className="w-full px-3 py-2 bg-gray-50"
+                          className="w-full px-3 py-2 bg-white "
                           style={{
                             borderColor: styling.FieldStyling.inputBorderColor,
                             borderWidth: "1px",
@@ -2336,7 +2336,7 @@ const RequestQuoteSettings: FC = () => {
                         <input
                           type="email"
                           disabled
-                          className="w-full px-3 py-2 bg-gray-50"
+                          className="w-full px-3 py-2 bg-white"
                           style={{
                             borderColor: styling.FieldStyling.inputBorderColor,
                             borderWidth: "1px",
@@ -2361,7 +2361,7 @@ const RequestQuoteSettings: FC = () => {
                           <input
                             type="tel"
                             disabled
-                            className="w-full px-3 py-2 bg-gray-50"
+                            className="w-full px-3 py-2 bg-white"
                             style={{
                               borderColor:
                                 styling.FieldStyling.inputBorderColor,
@@ -2388,7 +2388,7 @@ const RequestQuoteSettings: FC = () => {
                           <input
                             type="text"
                             disabled
-                            className="w-full px-3 py-2 bg-gray-50"
+                            className="w-full px-3 border py-2 bg-white"
                             style={{
                               borderColor:
                                 styling.FieldStyling.inputBorderColor,
@@ -2415,7 +2415,7 @@ const RequestQuoteSettings: FC = () => {
                           <input
                             type="text"
                             disabled
-                            className="w-full px-3 py-2 bg-gray-50"
+                            className="w-full px-3 border  py-2 bg-white"
                             style={{
                               borderColor:
                                 styling.FieldStyling.inputBorderColor,
@@ -2442,7 +2442,7 @@ const RequestQuoteSettings: FC = () => {
                           <input
                             type="number"
                             disabled
-                            className="w-full px-3 py-2 bg-gray-50"
+                            className="w-full px-3 border py-2 bg-white"
                             style={{
                               borderColor:
                                 styling.FieldStyling.inputBorderColor,
@@ -2469,7 +2469,7 @@ const RequestQuoteSettings: FC = () => {
                           <textarea
                             disabled
                             rows={4}
-                            className="w-full px-3 py-2 bg-gray-50"
+                            className="w-full px-3   border py-2 bg-white"
                             style={{
                               borderColor:
                                 styling.FieldStyling.inputBorderColor,
@@ -2497,7 +2497,7 @@ const RequestQuoteSettings: FC = () => {
                             <textarea
                               disabled
                               rows={4}
-                              className="w-full px-3 py-2 bg-gray-50"
+                              className="w-full px-3 border py-2 bg-white"
                               style={{
                                 borderColor:
                                   styling.FieldStyling.inputBorderColor,
@@ -2542,7 +2542,7 @@ const RequestQuoteSettings: FC = () => {
                             <input
                               type={question.answerType}
                               disabled
-                              className="w-full px-3 py-2 bg-gray-50"
+                              className="w-full px-3 py-2 border bg-white"
                               style={{
                                 borderColor:
                                   styling.FieldStyling.inputBorderColor,
@@ -2569,7 +2569,7 @@ const RequestQuoteSettings: FC = () => {
                       </button>
                     </div>
                   </div>
-                  <div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
+                  {/* <div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
                     {styling.FormStyling && (
                       <div
                         className="bg-gray-100 p-4 rounded-lg"
@@ -2581,7 +2581,7 @@ const RequestQuoteSettings: FC = () => {
                         }}
                       ></div>
                     )}
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
