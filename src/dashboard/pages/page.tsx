@@ -41,8 +41,8 @@ const CombinedDashboard: FC = () => {
   const [formStylingSaved, setFormStylingSaved] = useState(false);
   const [buttonStylingSaved, setButtonStylingSaved] = useState(false);
   const [placementSaved, setPlacementSaved] = useState(false);
-
-  const [name,setName]  = useState("");
+  const [instanceId, setInstanceId] = useState("");
+  const [name, setName] = useState("");
   const [productPlacementSaved, setProductPlacementSaved] = useState(false);
   const [productStatus, setProductStatus] = useState<Record<string, boolean>>(
     {},
@@ -76,7 +76,8 @@ const CombinedDashboard: FC = () => {
         const siteName = siteinfo?.siteDisplayName;
         const siteUrl = siteinfo?.url;
         const instanceId = response.instance?.instanceId;
-        setName(siteinfo?.siteId || "Unknown Site");
+        setName(siteinfo?.url || "Unknown Site");
+        setInstanceId(instanceId || "");
         console.log(
           `App installed on: ${siteName} (${siteUrl}) with ID: ${instanceId}`,
         );
@@ -1078,10 +1079,10 @@ const CombinedDashboard: FC = () => {
                                 <button
                                   className="text-gray-400 hover:text-blue-600 transition-colors p-1 rounded hover:bg-gray-100"
                                   onClick={() => {
-                                    console.log("Navigating to:", name)
-
-                                    const editorUrl = `https://www.wix.com/editor/${name}`;
-                                    window.location.href=editorUrl;
+                                    console.log("Navigating to:", name);
+                                    const url = `${name}/product-page/${product._id}`;
+                                    console.log("Constructed URL:", url);
+                                    window.open(url, "_blank");
                                   }}
                                   title="Open product page"
                                 >

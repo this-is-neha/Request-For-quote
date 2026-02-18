@@ -7,6 +7,7 @@ import {
 import "../../../index.css";
 import { AArrowDown, Plus, BlendIcon, Star } from "lucide-react";
 import { dashboard } from "@wix/dashboard";
+import { applyPluginSettings } from "../../../backend/quotes.web";
 const RequestQuoteSettings: FC = () => {
   interface FormFields {
     isExpandedByDefault: boolean;
@@ -279,21 +280,27 @@ const RequestQuoteSettings: FC = () => {
     try {
       const pluginId = "0c388981-0e9a-47f3-8aff-a1267b4f7b67";
       console.log("Placement received is", placement);
-
+      console.log("neha shah")
       const pluginPlacement = {
         appDefinitionId: "215238eb-22a5-4c36-9e7b-e7c08025e04e",
         widgetId: "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
         slotId: placement,
       };
-      const res = await dashboard.addSitePlugin(pluginId,{  placement: pluginPlacement,})
+      const res = dashboard
+        .addSitePlugin(pluginId, { placement: pluginPlacement })
         .then(() => {
-          console.log("Plugin added successfully",res);
+          console.log("Plugin added successfully", res);
         })
         .catch((error: any) => {
           console.error("Error adding plugin:", error);
         });
+      const resp = applyPluginSettings({
+        placement,
+      });
+      const [response1, response2] = await Promise.all([res, resp]);
 
-      console.log("Response from site plugin:", res);
+      console.log("Response from site plugin:", response1);
+      console.log("Response from applyPluginSettings:", response2);
 
       return { success: true, data: res };
     } catch (exceptiopn) {
@@ -356,6 +363,9 @@ const RequestQuoteSettings: FC = () => {
                     </option>
                     <option value="product-page-details-8">
                       product-page-details-8
+                    </option>
+                    <option value="product-page-details-9">
+                      product-page-details-9
                     </option>
                   </select>
 

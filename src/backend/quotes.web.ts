@@ -3,6 +3,7 @@ import { webMethod, Permissions } from "@wix/web-methods";
 import { auth } from "@wix/essentials";
 import { products } from "@wix/stores";
 import "@wix/sdk";
+import { plugins } from "@wix/site-plugins";
 
 export const submitQuote = webMethod(
   Permissions.Anyone,
@@ -34,7 +35,6 @@ export const submitQuote = webMethod(
               slug: product.slug || "",
               visible: product.visible || false,
               image: mainImage,
-// improve
               allImages:
                 product.media?.items
                   ?.map((item) => item.image?.url)
@@ -146,3 +146,69 @@ export const updateQuote = webMethod(
     }
   },
 );
+export const applyPluginSettings = webMethod(
+  Permissions.Anyone,
+  async (settings: any) => {
+    try {
+      const COLLECTION = "@nehacodeyard9/request-for-quote/PluginSlotConfig";
+      const ID = "global";
+      const elevatedInsert = auth.elevate(items.insert);
+      const elevatedUpdate = auth.elevate(items.update);
+      const existingItem = await items.get(COLLECTION, ID);
+      if (existingItem) {
+        await elevatedUpdate(COLLECTION, {
+          ...existingItem,
+          ...settings,
+        });
+      } else {
+        await elevatedInsert(COLLECTION, {
+          ...settings,
+          _id: ID,
+        });
+      }
+      console.log("applyPluginSettings called with settings:", settings);
+      return {
+        success: true,
+        insertedItem: settings,
+      };
+    } catch (exception) {
+      console.log("error insetron ..", exception);
+    }
+  },
+);
+
+export const getpluginSettings = webMethod(Permissions.Anyone, async () => {
+  try {
+    const COLLECTION = "@nehacodeyard9/request-for-quote/PluginSlotConfig"; 
+    const ID = "global";
+    const elevatedGet = auth.elevate(items.get);
+    const result = await elevatedGet(COLLECTION, ID);
+    if (result) {
+      console.log("Plugin settings fetched:", result);
+      return {  success: true, settings: result };
+    } else {
+      console.log("No plugin settings found");
+      return { success: false, error: "No settings found" };
+    }   
+    } catch (error: any) {  
+      console.error("getpluginSettings error:", error);
+      return { success: false, error: error.message };  
+    }
+});
+
+
+export const checkStatus = webMethod(Permissions.Anyone, async ()  => {
+    try {
+   
+        const elevatedFunction = auth.elevate(plugins.getPlacementStatus);
+        
+        
+        const result = await elevatedFunction();
+        
+        console.log("Success! Data:", result);
+        return result;
+    } catch (err:any) {
+      
+        console.error("Still getting an error:", err.message);
+    }
+})

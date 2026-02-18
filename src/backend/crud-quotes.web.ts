@@ -150,7 +150,6 @@ interface FieldConfig {
   visible: boolean;
   width: "full" | "half";
 }
-
 export const loadButtonCustomization = webMethod(
   Permissions.Anyone,
   async () => {

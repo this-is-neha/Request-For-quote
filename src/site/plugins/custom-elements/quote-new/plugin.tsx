@@ -4,29 +4,29 @@ import reactToWebComponent from "react-to-webcomponent";
 import styles from "./plugin.module.css";
 import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
-
 import {
   loadFieldConfig,
   getFormCustomization,
   loadButtonCustomization,
 } from "../../../../backend/crud-quotes.web";
-import { submitQuote } from "../../../../backend/quotes.web";
+import {
+  submitQuote,
+  getpluginSettings,
+  checkStatus,
+} from "../../../../backend/quotes.web";
 import {
   isProductEnabled,
   getProductStatus,
 } from "../../../../backend/enable.web";
-
 interface UserDetailField {
   enabled?: boolean;
   required?: boolean;
 }
-
 interface CustomQuestionOption {
   id: string;
   label: string;
   value: string;
 }
-
 interface CustomQuestion {
   id: string;
   label: string;
@@ -41,7 +41,6 @@ interface CustomQuestion {
     | "radio";
   options?: CustomQuestionOption[];
 }
-
 interface FormFields {
   isExpandedByDefault: boolean;
   isCollapsed: boolean;
@@ -51,9 +50,7 @@ interface FormFields {
   submitButton: { text: string };
   customQuestions: CustomQuestion[];
 }
-
 type Props = { productId?: string };
-
 const CustomElement: FC<Props> = ({ productId }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +59,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isProductAllowed, setIsProductAllowed] = useState(false);
   const [customFormStyle, setCustomFormStyle] = useState<any>(null);
+  const [pluginSettings, setPluginSettings] = useState<any>(null);
   const [isLoadingStyle, setIsLoadingStyle] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
   const [buttonHovered, setButtonHovered] = useState(false);
@@ -74,13 +72,38 @@ const CustomElement: FC<Props> = ({ productId }) => {
   };
 
   useEffect(() => {
+  if (!pluginSettings?.settings?.placement) return;
+  const targetSlot = pluginSettings.settings.placement;  
+  console.log("Target slot from settings:", typeof targetSlot, targetSlot); 
+  if (typeof targetSlot !== 'string' || !targetSlot) {
+    console.warn("placement is not a valid string – skipping");
+    return;
+  }
+
+  const allInstances = document.querySelectorAll('quote-new');
+
+  allInstances.forEach((el) => {
+    const thisSlot = el.getAttribute('data-slot') || '';
+    if (thisSlot === targetSlot) {
+      console.log(`Keeping element with matching slot: ${thisSlot}`);
+    } else {
+      console.log(`Removing non-matching slot: ${thisSlot || '(none)'}`);
+      el.remove(); 
+    }
+  });
+}, [pluginSettings]);
+
+  useEffect(() => {
     const init = async () => {
       try {
-        const [config, buttonCustom, formCustom] = await Promise.all([
-          loadFieldConfig(),
-          loadButtonCustomization(),
-          getFormCustomization(),
-        ]);
+        const [config, buttonCustom, formCustom, pluginSettings, neha] =
+          await Promise.all([
+            loadFieldConfig(),
+            loadButtonCustomization(),
+            getFormCustomization(),
+            getpluginSettings(),
+            checkStatus(),
+          ]);
 
         console.log("Form config", config);
         setFormConfig(config);
@@ -90,6 +113,10 @@ const CustomElement: FC<Props> = ({ productId }) => {
 
         console.log("Form customization", formCustom);
         setCustomFormStyle(formCustom.data);
+
+        console.log("Plugin settings", pluginSettings.settings?.placement);
+        setPluginSettings(pluginSettings);
+        console.log("Check status for placement", neha);
       } catch (err) {
         console.error("Initialization error", err);
       } finally {
@@ -174,6 +201,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
     checkAndHidePrice();
   }
   if (!isProductAllowed || !formConfig || isLoadingStyle || !customFormStyle) {
+ 
     return null;
   }
   const buttonRegular = buttonStyling?.regular;
@@ -272,7 +300,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
         break;
     }
   }
-
   const handleChange = (field: string, value: any) => {
     setFormData({ ...formData, [field]: value });
   };
@@ -567,7 +594,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
     </>
   );
 };
-
 export default reactToWebComponent(CustomElement, React, ReactDOM as any, {
   props: ["productId"],
 });
