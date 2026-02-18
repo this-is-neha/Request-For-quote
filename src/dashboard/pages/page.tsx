@@ -7,6 +7,8 @@ import {
   saveProducts,
   getProductStatus,
 } from "../../backend/enable.web";
+import { appInstances } from "@wix/app-management";
+import { ArrowBigRight } from "lucide-react";
 import { getQuotes, deleteQuote, updateQuote } from "../../backend/quotes.web";
 import "@wix/design-system/styles.global.css";
 import { Trash } from "lucide-react";
@@ -14,7 +16,7 @@ import "../../index.css";
 const CombinedDashboard: FC = () => {
   const [pluginEnabled, setPluginEnabled] = useState(true);
   const PRODUCTS_PER_PAGE = 10;
-  const [isLoadingSetup, setIsLoadingSetup] = useState(false);
+  const [isLoadingSetup] = useState(false);
   const [activeTab, setActiveTab] = useState<"quotes" | "products">("quotes");
   const [quotes, setQuotes] = useState<any[]>([]);
   const [loadingQuotes, setLoadingQuotes] = useState(true);
@@ -35,6 +37,13 @@ const CombinedDashboard: FC = () => {
   const [selectAllChecked, setSelectAllChecked] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [formFieldsSaved, setFormFieldsSaved] = useState(false);
+  const [formStylingSaved, setFormStylingSaved] = useState(false);
+  const [buttonStylingSaved, setButtonStylingSaved] = useState(false);
+  const [placementSaved, setPlacementSaved] = useState(false);
+
+  const [name,setName]  = useState("");
+  const [productPlacementSaved, setProductPlacementSaved] = useState(false);
   const [productStatus, setProductStatus] = useState<Record<string, boolean>>(
     {},
   );
@@ -62,6 +71,17 @@ const CombinedDashboard: FC = () => {
         if (stat?.success) {
           setProductStatus(stat.selections || {});
         }
+        const response = await getSite();
+        const siteinfo = response?.site;
+        const siteName = siteinfo?.siteDisplayName;
+        const siteUrl = siteinfo?.url;
+        const instanceId = response.instance?.instanceId;
+        setName(siteinfo?.siteId || "Unknown Site");
+        console.log(
+          `App installed on: ${siteName} (${siteUrl}) with ID: ${instanceId}`,
+        );
+        console.log("site info is ", siteinfo);
+        console.log("site response is ", response);
       } catch (err) {
         console.error("Failed to load products:", err);
         dashboard.showToast({
@@ -75,7 +95,25 @@ const CombinedDashboard: FC = () => {
 
     loadProductData();
   }, [activeTab, products.length]);
+  useEffect(() => {
+    setFormFieldsSaved(!!localStorage.getItem("formfeildb"));
+    setFormStylingSaved(!!localStorage.getItem("formstylingb"));
+    setButtonStylingSaved(!!localStorage.getItem("buttonstylingb"));
+    setPlacementSaved(!!localStorage.getItem("placeb"));
+    setProductPlacementSaved(!!localStorage.getItem("quote_request"));
+    console.log("Form fields saved:", localStorage.getItem("formfeildb"));
+    console.log("Form styling saved:", localStorage.getItem("formstylingb"));
+    console.log(
+      "Button styling saved:",
+      localStorage.getItem("buttonstylingb"),
+    );
+    console.log("Placement saved:", localStorage.getItem("placeb"));
+    console.log("For products : ", localStorage.getItem("quote_request"));
+  }, []);
 
+  useEffect(() => {
+    fetchQuotes();
+  }, []);
   const handleBulkAction = async (enable: boolean) => {
     const updates: { [key: string]: boolean } = {};
     for (const productId of selectedProducts) {
@@ -102,6 +140,13 @@ const CombinedDashboard: FC = () => {
     setSelectedProducts([]);
     setSelectAllChecked(false);
   };
+  const getSite = async () => {
+    console.log("Getting app instance info...");
+    const response = await appInstances.getAppInstance();
+    console.log("app instance response is ", response);
+    return response;
+  };
+
   const getProductImageUrl = (
     imageString?: string,
     width = 60,
@@ -121,9 +166,6 @@ const CombinedDashboard: FC = () => {
   );
   const totalProductPages = Math.ceil(products.length / PRODUCTS_PER_PAGE);
 
-  useEffect(() => {
-    fetchQuotes();
-  }, []);
   const fetchQuotes = async () => {
     try {
       const response = await getQuotes();
@@ -412,35 +454,75 @@ const CombinedDashboard: FC = () => {
               <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400 ">
                 <span className="text-base font-medium">2. Customize Form</span>
 
-                <button
-                  onClick={() => {
-                    dashboard.navigate({
-                      pageId: "3f99a2ad-ecb1-46d9-a512-53f271a37088",
-                    });
-                  }}
-                  className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 "
-                >
-                  Customize Form
-                </button>
+                {formFieldsSaved && formStylingSaved && (
+                  <span className="text-xs  font-medium text-green-700 bg-green-100 px-2.5 py-1 rounded-full">
+                    Completed
+                  </span>
+                )}
+                {formFieldsSaved && formStylingSaved ? (
+                  <span className="text-green-600 font-medium">✓</span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      dashboard.navigate({
+                        pageId: "3f99a2ad-ecb1-46d9-a512-53f271a37088",
+                      });
+                    }}
+                    className="rounded-full bg-blue-600 text-white px-5  py-2 text-sm  hover:bg-blue-700 "
+                  >
+                    Customize Form
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
                 <span className="text-base font-medium">
                   3. Customize Button
                 </span>
-                <button className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 ">
-                  Customize Button
-                </button>
+                {buttonStylingSaved && (
+                  <span className="text-xs  font-medium text-green-700 bg-green-100 px-2.5 py-1 rounded-full">
+                    Completed
+                  </span>
+                )}
+                {buttonStylingSaved ? (
+                  <span className="text-green-600 font-medium">✓</span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      dashboard.navigate({
+                        pageId: "3f99a2ad-ecb1-46d9-a512-53f271a37088",
+                      });
+                    }}
+                    className="rounded-full bg-blue-600 text-white px-5  py-2 text-sm  hover:bg-blue-700 "
+                  >
+                    Customize Button
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
                 <span className="text-base font-medium">
                   4. Assign Placement
                 </span>
-
-                <button className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 ">
-                  Assign Placement
-                </button>
+                {placementSaved && (
+                  <span className="text-xs  font-medium text-green-700 bg-green-100 px-2.5 py-1 rounded-full">
+                    Completed
+                  </span>
+                )}
+                {placementSaved ? (
+                  <span className="text-green-600 font-medium">✓</span>
+                ) : (
+                  <button
+                    onClick={() => {
+                      dashboard.navigate({
+                        pageId: "3f99a2ad-ecb1-46d9-a512-53f271a37088",
+                      });
+                    }}
+                    className="rounded-full bg-blue-600 text-white px-5 py-2 text-sm  hover:bg-blue-700 "
+                  >
+                    Assign Placement
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
@@ -448,10 +530,22 @@ const CombinedDashboard: FC = () => {
                   5. Enable/Disable A Quote For all Products or Specific
                   Products
                 </span>
+                {productPlacementSaved && (
+                  <span className="text-xs  font-medium text-green-700 bg-green-100 px-2.5 py-1 rounded-full">
+                    Completed
+                  </span>
+                )}
 
-                <button className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 ">
-                  Enable/Disable Product
-                </button>
+                {productPlacementSaved ? (
+                  <span className="text-green-600 font-medium">✓</span>
+                ) : (
+                  <button
+                    className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm hover:bg-blue-700"
+                    onClick={() => setActiveTab("products")}
+                  >
+                    Enable/Disable Product
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
@@ -912,6 +1006,10 @@ const CombinedDashboard: FC = () => {
                                           name: product.name,
                                           enable,
                                         });
+                                        localStorage.setItem(
+                                          `quote_request`,
+                                          "true",
+                                        );
                                         setProductSelections((prev) => ({
                                           ...prev,
                                           [product._id]: enable,
@@ -979,15 +1077,17 @@ const CombinedDashboard: FC = () => {
                               <div className="w-[5%] flex justify-center">
                                 <button
                                   className="text-gray-400 hover:text-blue-600 transition-colors p-1 rounded hover:bg-gray-100"
-                                  onClick={() =>
-                                    window.open(
-                                      `/product-page/${product._id}`,
-                                      "_blank",
-                                    )
-                                  }
+                                  onClick={() => {
+                                    console.log("Navigating to:", name)
+
+                                    const editorUrl = `https://www.wix.com/editor/${name}`;
+                                    window.location.href=editorUrl;
+                                  }}
                                   title="Open product page"
                                 >
-                                  <span className="text-lg font-medium">↗</span>
+                                  <span className="text-lg font-medium">
+                                    <ArrowBigRight />
+                                  </span>
                                 </button>
                               </div>
                             </div>

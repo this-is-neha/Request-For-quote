@@ -150,31 +150,6 @@ interface FieldConfig {
   visible: boolean;
   width: "full" | "half";
 }
-export const setPlace = webMethod(Permissions.Anyone, async (placement) => {
-  const pluginId = "0c388981-0e9a-47f3-8aff-a1267b4f7b67";
-  console.log("Placement received is", placement);
-
-  const pluginPlacement = {
-    appDefinitionId: "a0c68605-c2e7-4c8d-9ea1-767f9770e087",
-    widgetId: "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
-    slotId: placement,
-  };
-
-  const elevatedAddSitePlugin = auth.elevate(dashboard.addSitePlugin);
-  const res = await elevatedAddSitePlugin(pluginId, {
-    placement: pluginPlacement,
-  })
-    .then(() => {
-      console.log("Plugin added successfully");
-    })
-    .catch((error) => {
-      console.error("Error adding plugin:", error);
-    });
-
-  console.log("Response from site plugin:", res);
-
-  return { success: true, data: res };
-});
 
 export const loadButtonCustomization = webMethod(
   Permissions.Anyone,

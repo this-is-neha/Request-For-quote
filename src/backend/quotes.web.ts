@@ -60,7 +60,6 @@ export const submitQuote = webMethod(
 
       const result = await elevatedInsert(
         "@nehacodeyard9/request-for-quote/Quotes",
-        newItem,
       );
       console.log(
         "Quote saved with product:",

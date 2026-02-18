@@ -4,15 +4,13 @@ import reactToWebComponent from "react-to-webcomponent";
 import styles from "./plugin.module.css";
 import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
-import { dashboard } from "@wix/dashboard";
+
 import {
   loadFieldConfig,
   getFormCustomization,
   loadButtonCustomization,
 } from "../../../../backend/crud-quotes.web";
-
 import { submitQuote } from "../../../../backend/quotes.web";
-
 import {
   isProductEnabled,
   getProductStatus,
@@ -188,6 +186,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
       buttonRegualrStyle.borderColor = buttonRegular?.borderColor;
       buttonRegualrStyle.color = buttonRegular?.textColor;
       buttonRegualrStyle.borderRadius = buttonRegular?.cornerRadius;
+      buttonRegualrStyle.textDecoration = "none";
       break;
     case "underline":
       buttonRegualrStyle.color = buttonRegular?.textColor;
@@ -199,6 +198,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
       buttonRegualrStyle.color = buttonRegular?.textColor;
       buttonRegualrStyle.fontStyle = "italic";
       buttonRegualrStyle.borderStyle = "none";
+      buttonRegualrStyle.textDecoration = "none";
 
       break;
   }
@@ -209,6 +209,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
         buttonHoverStyle.borderColor = buttonHover.borderColor;
         buttonHoverStyle.color = buttonHover.textColor;
         buttonHoverStyle.borderRadius = buttonHover?.cornerRadius;
+        buttonHoverStyle.textDecoration = "none";
         break;
       case "underline":
         buttonHoverStyle.color = buttonHover.textColor;
@@ -219,7 +220,8 @@ const CustomElement: FC<Props> = ({ productId }) => {
       case "italic":
         buttonHoverStyle.color = buttonHover.textColor;
         buttonHoverStyle.fontStyle = "italic";
-        buttonRegualrStyle.borderStyle = "none";
+        buttonHoverStyle.borderStyle = "none";
+        buttonHoverStyle.textDecoration = "none";
 
         break;
     }
@@ -234,16 +236,18 @@ const CustomElement: FC<Props> = ({ productId }) => {
       buttonStyles.borderColor = regular?.borderColor;
       buttonStyles.color = regular?.textColor;
       buttonStyles.borderRadius = regular.cornerRadius;
+      buttonStyles.textDecoration = "none";
       break;
     case "underline":
       buttonStyles.color = regular?.textColor;
       buttonStyles.textDecoration = "underline";
-      buttonRegualrStyle.borderStyle = "none";
+      buttonStyles.borderStyle = "none";
       break;
     case "italic":
       buttonStyles.color = regular?.textColor;
       buttonStyles.fontStyle = "italic";
-      buttonRegualrStyle.borderStyle = "none";
+      buttonStyles.borderStyle = "none";
+      buttonStyles.textDecoration = "none";
       break;
   }
   if (isHovered && hover) {
@@ -253,6 +257,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
         hoverStyles.borderColor = hover.borderColor;
         hoverStyles.color = hover.textColor;
         hoverStyles.borderRadius = hover.cornerRadius;
+        hoverStyles.textDecoration = "none";
         break;
       case "underline":
         hoverStyles.color = hover.textColor;
@@ -263,6 +268,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
         hoverStyles.color = hover.textColor;
         hoverStyles.borderColor = hover.borderColor;
         hoverStyles.fontStyle = "italic";
+        hoverStyles.textDecoration = "none";
         break;
     }
   }
@@ -302,16 +308,15 @@ const CustomElement: FC<Props> = ({ productId }) => {
 
     return (
       <div key={fieldName} className="flex flex-col p-2 ">
-    <label
-  style={{
-    color: customFormStyle?.FieldStyling?.labelColor,
-    fontSize: customFormStyle?.FieldStyling?.labelFontSize,
-  }}
-  className="mb-1"
->
-  {fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}
-</label>
-
+        <label
+          style={{
+            color: customFormStyle?.FieldStyling?.labelColor,
+            fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+          }}
+          className="mb-1"
+        >
+          {fieldName.charAt(0).toUpperCase() + fieldName.slice(1)}
+        </label>
 
         {type === "textarea" ? (
           <textarea
@@ -403,7 +408,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
 
     if (q.answerType === "checkboxes" || q.answerType === "radio") {
       return (
-        <div key={q.id} style={{ padding: 12 }}>
+        <div key={q.id}>
           <label
             style={{
               color: customFormStyle?.FieldStyling?.labelColor,
@@ -413,7 +418,13 @@ const CustomElement: FC<Props> = ({ productId }) => {
             {q.label} {q.required && "*"}
           </label>
           {q.options?.map((opt) => (
-            <div key={opt.id}>
+            <div
+              key={opt.id}
+              style={{
+                fontSize: customFormStyle?.FieldStyling?.labelFontSize,
+                color: customFormStyle?.FieldStyling?.labelColor,
+              }}
+            >
               <input
                 type={q.answerType === "checkboxes" ? "checkbox" : "radio"}
                 name={q.id}
@@ -433,6 +444,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
                   }
                 }}
               />
+
               {opt.label}
             </div>
           ))}

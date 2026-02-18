@@ -3,11 +3,10 @@ import {
   saveButtonCustomization,
   saveFieldConfig,
   saveFormCustomization,
-  setPlace,
 } from "../../../backend/crud-quotes.web";
 import "../../../index.css";
 import { AArrowDown, Plus, BlendIcon, Star } from "lucide-react";
-
+import { dashboard } from "@wix/dashboard";
 const RequestQuoteSettings: FC = () => {
   interface FormFields {
     isExpandedByDefault: boolean;
@@ -210,7 +209,6 @@ const RequestQuoteSettings: FC = () => {
       },
     },
   });
-  const [bgColor, setBgColor] = useState("#000000");
   const updateQuestion = (
     index: number,
     updates: Partial<FormFields["customQuestions"][number]>,
@@ -241,7 +239,10 @@ const RequestQuoteSettings: FC = () => {
   const handleSave = async () => {
     try {
       console.log("Saving data:", formFields);
+
       const response = await saveFieldConfig(formFields);
+      localStorage.setItem("formfeildb", "true");
+      console.log("Form fields set to true");
       console.log("Repsone is", response);
     } catch (error) {
       console.error("Failed to save:", error);
@@ -250,7 +251,11 @@ const RequestQuoteSettings: FC = () => {
   const handleSaveFormStyling = async () => {
     try {
       console.log("Saving data: ", styling);
+
       const response = await saveFormCustomization(styling as any);
+      localStorage.setItem("formstylingb", "true");
+      console.log("Form styling set to true");
+
       console.log("Resposne is ", response);
     } catch (exception) {
       console.log("Exceptionis ", exception);
@@ -260,17 +265,37 @@ const RequestQuoteSettings: FC = () => {
     try {
       console.log("Regular :", buttonStyling.regular);
       console.log("Hover is ", buttonStyling.hover);
+
       const response = await saveButtonCustomization(buttonStyling as any);
+      localStorage.setItem("buttonstylingb", "true");
+      console.log("Button styling set to true");
+
       console.log("Reponse is", response);
     } catch (exception) {
       console.log("Exception is ", exception);
     }
   };
-
   const handelSite = async () => {
     try {
-      const res = await setPlace(placement);
-      console.log("res is ", res);
+      const pluginId = "0c388981-0e9a-47f3-8aff-a1267b4f7b67";
+      console.log("Placement received is", placement);
+
+      const pluginPlacement = {
+        appDefinitionId: "215238eb-22a5-4c36-9e7b-e7c08025e04e",
+        widgetId: "6a25b678-53ec-4b37-a190-65fcd1ca1a63",
+        slotId: placement,
+      };
+      const res = await dashboard.addSitePlugin(pluginId,{  placement: pluginPlacement,})
+        .then(() => {
+          console.log("Plugin added successfully",res);
+        })
+        .catch((error: any) => {
+          console.error("Error adding plugin:", error);
+        });
+
+      console.log("Response from site plugin:", res);
+
+      return { success: true, data: res };
     } catch (exceptiopn) {
       console.log("exception is ", exceptiopn);
     }
@@ -279,7 +304,7 @@ const RequestQuoteSettings: FC = () => {
   return (
     <div className="bg-gray-50 px-4">
       <div className="mx-10 ">
-        <h1 className="text-2xl font-bold text-gray-900 mt-5 ">
+        <h1 className="text-w2xl font-bold text-gray-900 mt-5 ">
           Request a Quote & Hide Pricing
         </h1>
         <p className="mt-2 text-gray-600">
@@ -1077,7 +1102,7 @@ const RequestQuoteSettings: FC = () => {
                                     className="border border-gray-800"
                                   />
                                   <span className="hex-value">
-                                    {bgColor.toUpperCase()}
+                                    {styling.FormButton.regular.backgroundColor.toUpperCase()}
                                   </span>
                                 </div>
                               </div>
@@ -1140,7 +1165,7 @@ const RequestQuoteSettings: FC = () => {
                                     className="border border-gray-800"
                                   />
                                   <span className="hex-value">
-                                    {bgColor.toUpperCase()}
+                                    {styling.FormButton.regular.textColor.toUpperCase()}
                                   </span>
                                 </div>
                               </div>
@@ -1456,7 +1481,7 @@ const RequestQuoteSettings: FC = () => {
                                     className="border border-gray-800"
                                   />
                                   <span className="hex-value">
-                                    {bgColor.toUpperCase()}
+                                    {styling.FormButton.hover.textColor.toUpperCase()}
                                   </span>
                                 </div>
                               </div>
@@ -2569,19 +2594,6 @@ const RequestQuoteSettings: FC = () => {
                       </button>
                     </div>
                   </div>
-                  {/* <div className="mt-8 border border-gray-300 rounded-lg p-6 bg-white">
-                    {styling.FormStyling && (
-                      <div
-                        className="bg-gray-100 p-4 rounded-lg"
-                        style={{
-                          backgroundColor: styling.FormStyling.backgroundColor,
-                          borderRadius: `${styling.FormStyling.cornerRadius}px`,
-                          borderColor: styling.FormStyling.borderColor,
-                          borderWidth: "1px",
-                        }}
-                      ></div>
-                    )}
-                  </div> */}
                 </div>
               </div>
             </div>
