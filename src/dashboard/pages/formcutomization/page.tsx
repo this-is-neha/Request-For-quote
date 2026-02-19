@@ -113,6 +113,8 @@ const RequestQuoteSettings: FC = () => {
       };
     };
   }
+  const[neww, setnew] = useState(false);
+  const [handleave,setHandleSave] = useState(false);
   const [useDefaultStyle, setUseDefaultStyle] = useState(true);
   const [showOption, setShowOption] = useState(false);
   const [regular, setRegular] = useState(false);
@@ -256,7 +258,7 @@ const RequestQuoteSettings: FC = () => {
       const response = await saveFormCustomization(styling as any);
       localStorage.setItem("formstylingb", "true");
       console.log("Form styling set to true");
-
+        setHandleSave(false);
       console.log("Resposne is ", response);
     } catch (exception) {
       console.log("Exceptionis ", exception);
@@ -1670,11 +1672,18 @@ const RequestQuoteSettings: FC = () => {
                     </div>
 
                     <button
-                      onClick={handleSaveFormStyling}
+                    disabled={handleave}
+                      onClick={() => { 
+                        setHandleSave(true);
+                        handleSaveFormStyling();
+                      }}
                       className="text-black p-4 rounded-xl bg-blue-600 mt-8 "
+                 
                     >
-                      Save
+              { handleave ? "Saved..." : "Save"  }
+        
                     </button>
+                    
                   </div>
                 </div>
               )}

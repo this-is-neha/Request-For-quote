@@ -1,17 +1,19 @@
 import React, { type FC, useState, useEffect } from "react";
 import { dashboard } from "@wix/dashboard";
+import { items } from "@wix/data";
 import {
   loadProducts,
   getProductSelections,
+  bulkToggleProductSelection,
   toggleProductSelection,
+  bulkToggleHideSelection,
   saveProducts,
   getProductStatus,
 } from "../../backend/enable.web";
 import { appInstances } from "@wix/app-management";
-import { ArrowBigRight } from "lucide-react";
+import { Trash, Eye, ExternalLink } from "lucide-react";
 import { getQuotes, deleteQuote, updateQuote } from "../../backend/quotes.web";
 import "@wix/design-system/styles.global.css";
-import { Trash } from "lucide-react";
 import "../../index.css";
 const CombinedDashboard: FC = () => {
   const [pluginEnabled, setPluginEnabled] = useState(true);
@@ -37,6 +39,7 @@ const CombinedDashboard: FC = () => {
   const [selectAllChecked, setSelectAllChecked] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [bulkActionLoading, setBulkActionLoading] = useState(false);
+  const [bulkhide, setBulkHide] = useState(false);
   const [formFieldsSaved, setFormFieldsSaved] = useState(false);
   const [formStylingSaved, setFormStylingSaved] = useState(false);
   const [buttonStylingSaved, setButtonStylingSaved] = useState(false);
@@ -53,8 +56,7 @@ const CombinedDashboard: FC = () => {
   const [loadingProducts, setLoadingProducts] = useState(false);
   const [productPage, setProductPage] = useState(1);
   useEffect(() => {
-    if (activeTab !== "products" || products.length > 0) return;
-
+    if (activeTab !== "products") return;
     const loadProductData = async () => {
       setLoadingProducts(true);
       try {
@@ -66,7 +68,6 @@ const CombinedDashboard: FC = () => {
         if (selRes?.success) {
           setProductSelections(selRes.selections || {});
         }
-
         const stat = await getProductStatus();
         if (stat?.success) {
           setProductStatus(stat.selections || {});
@@ -95,7 +96,8 @@ const CombinedDashboard: FC = () => {
     };
 
     loadProductData();
-  }, [activeTab, products.length]);
+  }, [activeTab]);
+
   useEffect(() => {
     setFormFieldsSaved(!!localStorage.getItem("formfeildb"));
     setFormStylingSaved(!!localStorage.getItem("formstylingb"));
@@ -112,37 +114,116 @@ const CombinedDashboard: FC = () => {
     console.log("For products : ", localStorage.getItem("quote_request"));
   }, []);
 
+  console.log("Produts length ", products.length);
   useEffect(() => {
     fetchQuotes();
   }, []);
-  const handleBulkAction = async (enable: boolean) => {
-    const updates: { [key: string]: boolean } = {};
-    for (const productId of selectedProducts) {
-      const product = paginatedProducts.find((p) => p._id === productId);
-      if (product) {
-        updates[productId] = enable;
-        try {
-          await toggleProductSelection({
-            id: product._id,
-            name: product.name,
-            enable,
-          });
-        } catch (err) {
-          console.error("Failed to update product:", product.name);
-        }
+
+  const handleBulkHideAction = async (enable: boolean) => {
+    if (selectedProducts.length === 0) return;
+
+    setBulkActionLoading(true);
+
+    try {
+      const productsPayload = selectedProducts
+        .map((productId) => {
+          const product = paginatedProducts.find((p) => p._id === productId);
+          return product ? { id: product._id, name: product.name } : null;
+        })
+        .filter((p): p is { id: string; name: string } => p !== null);
+      console.log(
+        "Bulk hide/unhide:",
+        enable,
+        productsPayload.length,
+        "products",
+      );
+
+      const result = await bulkToggleHideSelection({
+        products: productsPayload,
+        enable,
+      });
+      console.log("Bulk hide result:", result);
+      const statRes = await getProductStatus();
+      console.log("New hide status:", statRes);
+
+      if (statRes?.success) {
+        setProductStatus(statRes.selections || {});
       }
+      const selRes = await getProductSelections();
+      if (selRes?.success) {
+        setProductSelections(selRes.selections || {});
+      }
+
+      dashboard.showToast({
+        message: `${productsPayload.length} product(s) ${enable ? "hidden" : "unhidden"}`,
+        type: "success",
+      });
+    } catch (err) {
+      console.error("Bulk hide failed:", err);
+      dashboard.showToast({ message: "Bulk hide failed", type: "error" });
+    } finally {
+      setBulkHide(false);
+      setSelectedProducts([]);
+      setBulkActionLoading(false);
     }
-    setProductSelections((prev) => ({ ...prev, ...updates }));
-    dashboard.showToast({
-      message: `${selectedProducts.length} product(s) ${enable ? "enabled" : "disabled"}`,
-      type: "success",
-    });
-    setShowBulkActionModal(false);
-    setSelectedProducts([]);
-    setSelectAllChecked(false);
+  };
+
+  const handleBulkAction = async (enable: boolean) => {
+    if (selectedProducts.length === 0) return;
+
+    setBulkActionLoading(true);
+
+    try {
+      const productsPayload = selectedProducts
+        .map((id) => {
+          const p = paginatedProducts.find((prod) => prod._id === id);
+          return p ? { id: p._id, name: p.name } : null;
+        })
+        .filter((p): p is { id: string; name: string } => p !== null);
+      console.log("Sending bulk toggle payload:", {
+        enable,
+        count: productsPayload.length,
+      });
+
+      const result = await bulkToggleProductSelection({
+        products: productsPayload,
+        enable,
+      });
+      console.log("Bulk toggle RESPONSE:", result);
+
+      console.log("Fetching fresh selections");
+      const selRes = await getProductSelections();
+      console.log("→ Selections result:", selRes);
+
+      if (selRes?.success) {
+        console.log("→ Setting new selections:", selRes.selections);
+        setProductSelections(selRes.selections || {});
+      } else {
+        console.warn("Selections fetch failed:", selRes);
+      }
+
+      const statRes = await getProductStatus();
+      console.log("→ Status result:", statRes);
+      if (statRes?.success) {
+        setProductStatus(statRes.selections || {});
+      }
+
+      dashboard.showToast({
+        message: `${productsPayload.length} product(s) ${enable ? "enabled" : "disabled"}`,
+        type: "success",
+      });
+    } catch (err) {
+      console.error("Bulk action CRASHED:", err);
+      dashboard.showToast({ message: "Bulk action failed", type: "error" });
+    } finally {
+      setShowBulkActionModal(false);
+      setSelectedProducts([]);
+      setSelectAllChecked(false);
+      setBulkActionLoading(false);
+    }
   };
   const getSite = async () => {
-    console.log("Getting app instance info...");
+    console.log("Getting app instance info");
     const response = await appInstances.getAppInstance();
     console.log("app instance response is ", response);
     return response;
@@ -567,94 +648,97 @@ const CombinedDashboard: FC = () => {
             </div>
           </div>
         </div>
-<div className="bg-white mt-8 md:mt-12 w-full max-w-screen-2xl mx-auto px-6 border border-slate-200/60 overflow-hidden">
-  <div className="mt-4">
-
-              <div className="flex gap-8">
-                <button
-                  onClick={() => setActiveTab("quotes")}
-                  className={`pb-4 px-1 font-medium text-sm border-b-2 ${
-                    activeTab === "quotes"
-                      ? "border-blue-600 text-blue-600"
-                      : "border-transparent text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Quote Request
-                </button>
-                <button
-                  onClick={() => setActiveTab("products")}
-                  className={`pb-4 px-1 font-medium text-sm border-b-2 ${
-                    activeTab === "products"
-                      ? "border-blue-600 text-blue-600"
-                      : "border-transparent text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  Enable Quote request on product
-                </button>
-              </div>
+        <div className="bg-white mx-5 rounded-xl  md:mt-6  max-w-screen-2xl mx-auto px-6 border border-slate-200/60 overflow-hidden">
+          <div className="mt-4">
+            <div className="flex gap-8">
+              <button
+                onClick={() => setActiveTab("quotes")}
+                className={`pb-4 px-1 font-medium text-sm border-b-2 ${
+                  activeTab === "quotes"
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Quote Request
+              </button>
+              <button
+                onClick={() => setActiveTab("products")}
+                className={`pb-4 px-1 font-medium text-sm border-b-2 ${
+                  activeTab === "products"
+                    ? "border-blue-600 text-blue-600"
+                    : "border-transparent text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Enable Quote request on product
+              </button>
             </div>
-</div>
-<h1 className="text-3xl mt-4 font-semibold">Quote Request </h1>
-<p className="text-gray-800 mt-1">
-  Add request for quote feature to excel your sales.
-</p>
-        <div className="bg-white rounded-3xl mt-10 shadow-xl border border-slate-200/60 overflow-hidden">
-          <div className="p-8">
-    
-            {activeTab === "quotes" && (
-              <div className="mb-8">
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
-                  <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col items-center justify-center">
-                    <div className="text-5xl font-bold text-slate-900 mb-2">
-                      {quotes.length}
-                    </div>
-                    <div className="text-sm text-slate-600 text-center">
-                      Number of quote request received
-                    </div>
-                  </div>
-                  <div className="md:col-span-4 bg-white rounded-xl border border-slate-200 p-6">
-                    <div className="grid grid-cols-4 gap-8">
-                      <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
-                        <div className="text-5xl font-bold text-slate-900 mb-2">
-                          {pending}
-                        </div>
-                        <div className="text-sm text-blue-600 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                          Pending
-                        </div>
-                      </div>
+          </div>
+        </div>
 
-                      <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
-                        <div className="text-5xl font-bold text-slate-900 mb-2">
-                          {progressQuotes}
-                        </div>
-                        <div className="text-sm text-blue-600 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-                          In Progress
-                        </div>
+        <div className=" mx-5 mt-4 shadow-xl border border-slate-200/60 overflow-hidden">
+          <div className="p-8">
+            {activeTab === "quotes" && (
+              <div className="mb-8 ">
+                <h1 className="text-3xl mt-6 font-semibold">
+                  Quote Request
+                </h1>
+                <p className="text-gray-800 mt-2">
+                  Add request for quote feature to excel your sales.
+                </p>
+              <div className="mt-4">
+                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">
+                    <div className="bg-white rounded-xl border border-slate-200 p-6 flex flex-col items-center justify-center">
+                      <div className="text-5xl font-bold text-slate-900 mb-2">
+                        {quotes.length}
                       </div>
-                      <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
-                        <div className="text-5xl font-bold text-slate-900 mb-2">
-                          {onHold}
-                        </div>
-                        <div className="text-sm text-orange-600 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-orange-500"></span>
-                          On Hold
-                        </div>
+                      <div className="text-sm text-slate-600 text-center">
+                        Number of quote request received
                       </div>
-                      <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
-                        <div className="text-5xl font-bold text-slate-900 mb-2">
-                          {completedQuotes}
+                    </div>
+                    <div className="md:col-span-4 bg-white rounded-xl border border-slate-200 p-6">
+                      <div className="grid grid-cols-4 gap-8">
+                        <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
+                          <div className="text-5xl font-bold text-slate-900 mb-2">
+                            {pending}
+                          </div>
+                          <div className="text-sm text-blue-600 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                            Pending
+                          </div>
                         </div>
-                        <div className="text-sm text-emerald-600 flex items-center gap-1.5">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                          Completed
+
+                        <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
+                          <div className="text-5xl font-bold text-slate-900 mb-2">
+                            {progressQuotes}
+                          </div>
+                          <div className="text-sm text-blue-600 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-blue-500"></span>
+                            In Progress
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
+                          <div className="text-5xl font-bold text-slate-900 mb-2">
+                            {onHold}
+                          </div>
+                          <div className="text-sm text-orange-600 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-orange-500"></span>
+                            On Hold
+                          </div>
+                        </div>
+                        <div className="flex flex-col items-center justify-center border-l border-slate-200 pl-8">
+                          <div className="text-5xl font-bold text-slate-900 mb-2">
+                            {completedQuotes}
+                          </div>
+                          <div className="text-sm text-emerald-600 flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Completed
+                          </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div>
+               </div>
+                <div className="bg-white rounded-xl">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-lg font-bold text-slate-900">
                       Requested Quotes
@@ -688,24 +772,24 @@ const CombinedDashboard: FC = () => {
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full">
-                        <thead className="bg-blue-500">
+                        <thead className="bg-[#00001A]">
                           <tr>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-700 ">
+                            <th className="px-6 py-4 text-left text-xs font-semibold text-white ">
                               Created Date
                             </th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-700 ">
+                            <th className="px-6 py-4 text-left text-xs font-semibold text-white ">
                               Product
                             </th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-700 ">
+                            <th className="px-6 py-4 text-left text-xs font-semibold text-white ">
                               Customer Info
                             </th>
-                            <th className="px-6 py-4 text-left text-xs font-semibold text-slate-700 ">
+                            <th className="px-6 py-4 text-left text-xs font-semibold text-white ">
                               Contact
                             </th>
-                            <th className="px-6 py-4 text-center text-xs font-semibold text-slate-700">
+                            <th className="px-6 py-4 text-center text-xs font-semibold text-white">
                               Status
                             </th>
-                            <th className="px-6 py-4 text-center text-xs font-semibold text-slate-700 ">
+                            <th className="px-6 py-4 text-center text-xs font-semibold text-white">
                               Actions
                             </th>
                           </tr>
@@ -719,7 +803,6 @@ const CombinedDashboard: FC = () => {
                                 setRemark(quote.remark || "");
                                 setEditedMessage(quote.message || "");
                                 setIsEditingMessage(false);
-                                setShowDetailModal(true);
                               }}
                               className="hover:bg-slate-50 cursor-pointer "
                             >
@@ -777,11 +860,20 @@ const CombinedDashboard: FC = () => {
                                       setRemark(quote.remark || "");
                                       setEditedMessage(quote.message || "");
                                       setIsEditingMessage(false);
-                                      setShowDetailModal(true);
                                     }}
                                     className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
                                     title="View"
                                   ></button>
+                                  <button
+                                    onClick={(e) => {
+                                      setShowDetailModal(true);
+                                    }}
+                                  >
+                                    <Eye
+                                      size={20}
+                                      className="text-slate-600 hover:text-slate-900"
+                                    />
+                                  </button>
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
@@ -814,12 +906,13 @@ const CombinedDashboard: FC = () => {
                         Bulk Action
                       </h3>
                       <p className="text-gray-600 mb-6">
-                        You have selected {selectedProducts.length} products.
+                        You have selected {selectedProducts.length} product(s).
                         What would you like to do?
                       </p>
-                      <div className="flex gap-3 justify-end">
+
+                      <div className="flex flex-wrap gap-2 ">
                         <button
-                          className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="px-2 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={bulkActionLoading}
                           onClick={() => {
                             setShowBulkActionModal(false);
@@ -829,50 +922,83 @@ const CombinedDashboard: FC = () => {
                         >
                           Cancel
                         </button>
+
                         <button
-                          className="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                          className="px-2 py-2 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={bulkActionLoading}
                           onClick={async () => {
                             setBulkActionLoading(true);
-                            await handleBulkAction(false);
-                            setBulkActionLoading(false);
+                           
+                              await handleBulkAction(true);
+                              await getProductSelections();
+                         
+                              setBulkActionLoading(false);
+                        
                           }}
                         >
-                          {bulkActionLoading ? (
-                            <div className="flex items-center gap-2">
-                              <div className="h-4 w-4  rounded-full border-2" />
-                              Disabling...
-                            </div>
-                          ) : (
-                            "Disable All"
-                          )}
+                          Enable All
                         </button>
+
                         <button
-                          className="px-4 py-2 text-sm bg-green-500 text-white rounded-lg hover:bg-green-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                          className="px-2 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                           disabled={bulkActionLoading}
                           onClick={async () => {
                             setBulkActionLoading(true);
-                            await handleBulkAction(true);
+                           
+                              await handleBulkAction(false);
+                              await getProductSelections();
+                           
                             setBulkActionLoading(false);
                           }}
                         >
-                          {bulkActionLoading ? (
-                            <div className="flex items-center gap-2">
-                              <div className="h-4 w-4  rounded-full border-2 border-current border-t-transparent" />
-                              Enabling...
-                            </div>
-                          ) : (
-                            "Enable All"
-                          )}
+                          Disable All
+                        </button>
+
+                        <button
+                          className="px-2 py-2 text-sm bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          disabled={bulkActionLoading}
+                          onClick={async () => {
+                            setBulkActionLoading(true);
+                          
+                              await handleBulkHideAction(true);
+                              await getProductStatus();
+                          
+                              setBulkActionLoading(false);
+                            
+
+                     
+                          }}
+                        >
+                          Hide All
+                        </button>
+
+                        <button
+                          className="px-2 py-2 text-sm bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                          disabled={bulkActionLoading}
+                          onClick={async () => {
+                            setBulkActionLoading(true);
+                        
+                              await handleBulkHideAction(false);
+                            
+                              setBulkActionLoading(false);
+                            
+                          }}
+                        >
+                          Unhide All
                         </button>
                       </div>
                     </div>
                   </div>
                 )}
+
                 <div className="mb-6">
-                  <h2 className="text-lg font-bold text-gray-900">
+                  <h2 className="text-3xl mt-6 font-semibold">
                     Activate quote request on products
                   </h2>
+                   <p className="text-gray-800 mt-2">
+                  Add quote request feature to specific products in your store.
+                </p>
+                
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -899,7 +1025,7 @@ const CombinedDashboard: FC = () => {
                   ) : (
                     <>
                       <div className="bg-white rounded-lg overflow-hidden">
-                        <div className="flex bg-blue-500 items-center px-4 py-3">
+                        <div className="flex bg-[#00001A] items-center px-4 py-3">
                           <div className="w-[5%] flex justify-center">
                             <input
                               type="checkbox"
@@ -1094,7 +1220,7 @@ const CombinedDashboard: FC = () => {
                                   title="Open product page"
                                 >
                                   <span className="text-lg font-medium">
-                                    <ArrowBigRight />
+                                    <ExternalLink />
                                   </span>
                                 </button>
                               </div>
@@ -1108,13 +1234,13 @@ const CombinedDashboard: FC = () => {
                             {selectedProducts.length} product(s) selected
                           </span>
                           <button
-                            className="px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+                            className="px-4 py-2 text-sm bg-blue-500 text-white rounded-lg hover:bg-blue-600 "
                             onClick={() => setShowBulkActionModal(true)}
                           >
                             Bulk Action
                           </button>
                           <button
-                            className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
                             onClick={() => {
                               setSelectedProducts([]);
                               setSelectAllChecked(false);

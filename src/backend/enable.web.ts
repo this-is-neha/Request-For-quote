@@ -200,4 +200,139 @@ export const saveProducts = webMethod(
     }
   },
 );
+export const bulkToggleProductSelection = webMethod(
+  Permissions.Anyone,
+  async (payload: { products: { id: string; name: string }[]; enable: boolean }) => {
+    const { products, enable } = payload;
 
+    try {
+      const elevatedQuery = auth.elevate(items.query);
+      const elevatedInsert = auth.elevate(items.bulkInsert);
+      const elevatedUpdate = auth.elevate(items.bulkUpdate);
+
+      const productIds = products.map(p => p.id);
+
+    
+      const queryResult = await elevatedQuery(
+        "@nehacodeyard9/request-for-quote/ProductSelectionForQuote"
+      )
+        .hasSome("productId", productIds)
+        .find();
+
+      const existingMap = new Map(
+        queryResult.items.map(item => [item.productId, item])
+      );
+
+      const toInsert: any[] = [];
+      const toUpdate: any[] = [];
+
+      for (const product of products) {
+        const existing = existingMap.get(product.id);
+
+        if (existing) {
+          toUpdate.push({
+            ...existing,
+            enabled: enable,
+            productName: product.name,
+          });
+        } else if (enable) {
+          
+          toInsert.push({
+            productId: product.id,
+            productName: product.name,
+            enabled: true,
+          });
+        }
+      }
+      if (toInsert.length) {
+        await elevatedInsert(
+          "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+          toInsert
+        );
+      }
+      if (toUpdate.length) {
+        await elevatedUpdate(
+          "@nehacodeyard9/request-for-quote/ProductSelectionForQuote",
+          toUpdate
+        );
+      }
+
+      return {
+        success: true,
+        inserted: toInsert.length,
+        updated: toUpdate.length,
+      };
+    } catch (error: any) {
+      console.error("bulkToggleProductSelection error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+);
+export const bulkToggleHideSelection = webMethod(
+  Permissions.Anyone,
+  async (payload: { products: { id: string; name: string }[]; enable: boolean }) => {
+    const { products, enable } = payload;
+
+    try {
+      const elevatedQuery = auth.elevate(items.query);
+      const elevatedInsert = auth.elevate(items.bulkInsert);
+      const elevatedUpdate = auth.elevate(items.bulkUpdate);
+
+      const productIds = products.map(p => p.id);
+
+    
+      const queryResult = await elevatedQuery(
+        "@nehacodeyard9/request-for-quote/HidePrice"
+      )
+        .hasSome("productId", productIds)
+        .find();
+
+      const existingMap = new Map(
+        queryResult.items.map(item => [item.productId, item])
+      );
+
+      const toInsert: any[] = [];
+      const toUpdate: any[] = [];
+
+      for (const product of products) {
+        const existing = existingMap.get(product.id);
+
+        if (existing) {
+          toUpdate.push({
+            ...existing,
+            enabled: enable,
+            productName: product.name,
+          });
+        } else if (enable) {
+          
+          toInsert.push({
+            productId: product.id,
+            productName: product.name,
+            enabled: true,
+          });
+        }
+      }
+      if (toInsert.length) {
+        await elevatedInsert(
+          "@nehacodeyard9/request-for-quote/HidePrice",
+          toInsert
+        );
+      }
+      if (toUpdate.length) {
+        await elevatedUpdate(
+          "@nehacodeyard9/request-for-quote/HidePrice",
+          toUpdate
+        );
+      }
+
+      return {
+        success: true,
+        inserted: toInsert.length,
+        updated: toUpdate.length,
+      };
+    } catch (error: any) {
+      console.error("bulkToggleHideSelection error:", error);
+      return { success: false, error: error.message };
+    }
+  }
+);

@@ -196,7 +196,6 @@ export const getpluginSettings = webMethod(Permissions.Anyone, async () => {
     }
 });
 
-
 export const checkStatus = webMethod(Permissions.Anyone, async ()  => {
     try {
    

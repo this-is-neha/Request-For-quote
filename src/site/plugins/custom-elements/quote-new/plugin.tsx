@@ -140,7 +140,7 @@ const CustomElement: FC<Props> = ({ productId }) => {
             '[class*="add-to-cart"]',
             '[class*="buy-now"]',
           ];
-
+          
           const applyHide = (selectors: any) => {
             selectors.forEach((sel: any) => {
               const elements = document.querySelectorAll(sel);
