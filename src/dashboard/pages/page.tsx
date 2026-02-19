@@ -442,17 +442,17 @@ const CombinedDashboard: FC = () => {
       </header>
       <main className="max-w-7xl mx-auto px-6 py-8">
         <div className="mt-8 md:mt-12 w-full max-w-screen-2xl mx-auto px-4 px-6 ">
-          <div className="bg-white rounded-2xl  p-6 ">
+          <div className="bg-white rounded-2xl p-6 ">
             <h2 className="text-2xl sm:text-3xl font-semibold mb-8 md:mb-10">
               Set up Request Quote
             </h2>
 
             <div className="space-y-4">
-              <div className="flex items-center h-16 border-2 border-gray-300 rounded-xl px-4 ">
+              <div className="flex items-center h-16 border-2 border-gray-300 hover:border-black px-4 ">
                 <s className="text-gray-500">1. Activate Free Trial</s>
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400 ">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black ">
                 <span className="text-base font-medium">2. Customize Form</span>
 
                 {formFieldsSaved && formStylingSaved && (
@@ -469,14 +469,14 @@ const CombinedDashboard: FC = () => {
                         pageId: "3f99a2ad-ecb1-46d9-a512-53f271a37088",
                       });
                     }}
-                    className="rounded-full bg-blue-600 text-white px-5  py-2 text-sm  hover:bg-blue-700 "
+                    className="rounded-full bg-blue-600 text-white px-5  py-2 text-sm  hover:border-black "
                   >
                     Customize Form
                   </button>
                 )}
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black">
                 <span className="text-base font-medium">
                   3. Customize Button
                 </span>
@@ -501,7 +501,7 @@ const CombinedDashboard: FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black">
                 <span className="text-base font-medium">
                   4. Assign Placement
                 </span>
@@ -526,7 +526,7 @@ const CombinedDashboard: FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black">
                 <span className="text-base font-medium">
                   5. Enable/Disable A Quote For all Products or Specific
                   Products
@@ -549,7 +549,7 @@ const CombinedDashboard: FC = () => {
                 )}
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black">
                 <span className="text-base font-medium">6. Enable Plugin</span>
 
                 <button className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 ">
@@ -557,7 +557,7 @@ const CombinedDashboard: FC = () => {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-blue-400">
+              <div className="flex items-center justify-between h-16 p-6 border-2 border-gray-300 rounded-xl px-4  hover:border-black">
                 <span className="text-base font-medium">7. Preview</span>
 
                 <button className="rounded-full bg-blue-600 text-white px-5 sm:px-6 py-2 text-sm  hover:bg-blue-700 ">
@@ -567,10 +567,9 @@ const CombinedDashboard: FC = () => {
             </div>
           </div>
         </div>
+<div className="bg-white mt-8 md:mt-12 w-full max-w-screen-2xl mx-auto px-6 border border-slate-200/60 overflow-hidden">
+  <div className="mt-4">
 
-        <div className="bg-white rounded-3xl shadow-xl border border-slate-200/60 overflow-hidden">
-          <div className="p-8">
-            <div className="mb-8 border-b border-slate-200">
               <div className="flex gap-8">
                 <button
                   onClick={() => setActiveTab("quotes")}
@@ -594,6 +593,14 @@ const CombinedDashboard: FC = () => {
                 </button>
               </div>
             </div>
+</div>
+<h1 className="text-3xl mt-4 font-semibold">Quote Request </h1>
+<p className="text-gray-800 mt-1">
+  Add request for quote feature to excel your sales.
+</p>
+        <div className="bg-white rounded-3xl mt-10 shadow-xl border border-slate-200/60 overflow-hidden">
+          <div className="p-8">
+    
             {activeTab === "quotes" && (
               <div className="mb-8">
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-8">

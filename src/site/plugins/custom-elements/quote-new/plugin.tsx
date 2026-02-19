@@ -4,20 +4,9 @@ import reactToWebComponent from "react-to-webcomponent";
 import styles from "./plugin.module.css";
 import "../../../../../../inquiry/src/index.css";
 import { AArrowDown, Plus, BlendIcon, type LucideIcon } from "lucide-react";
-import {
-  loadFieldConfig,
-  getFormCustomization,
-  loadButtonCustomization,
-} from "../../../../backend/crud-quotes.web";
-import {
-  submitQuote,
-  getpluginSettings,
-  checkStatus,
-} from "../../../../backend/quotes.web";
-import {
-  isProductEnabled,
-  getProductStatus,
-} from "../../../../backend/enable.web";
+import { loadFieldConfig, getFormCustomization, loadButtonCustomization,} from "../../../../backend/crud-quotes.web";
+import {submitQuote,getpluginSettings,checkStatus,} from "../../../../backend/quotes.web";
+import { isProductEnabled, getProductStatus} from "../../../../backend/enable.web";
 interface UserDetailField {
   enabled?: boolean;
   required?: boolean;
@@ -70,29 +59,6 @@ const CustomElement: FC<Props> = ({ productId }) => {
     "Down Arrow": AArrowDown,
     "Blend Icon": BlendIcon,
   };
-
-  useEffect(() => {
-  if (!pluginSettings?.settings?.placement) return;
-  const targetSlot = pluginSettings.settings.placement;  
-  console.log("Target slot from settings:", typeof targetSlot, targetSlot); 
-  if (typeof targetSlot !== 'string' || !targetSlot) {
-    console.warn("placement is not a valid string – skipping");
-    return;
-  }
-
-  const allInstances = document.querySelectorAll('quote-new');
-
-  allInstances.forEach((el) => {
-    const thisSlot = el.getAttribute('data-slot') || '';
-    if (thisSlot === targetSlot) {
-      console.log(`Keeping element with matching slot: ${thisSlot}`);
-    } else {
-      console.log(`Removing non-matching slot: ${thisSlot || '(none)'}`);
-      el.remove(); 
-    }
-  });
-}, [pluginSettings]);
-
   useEffect(() => {
     const init = async () => {
       try {
